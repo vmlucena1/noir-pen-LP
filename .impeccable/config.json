@@ -1,0 +1,43 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-05T20:10:25.161Z",
+        "reason": "intentional luxury brand marker: limited-edition kicker above product name is established convention in premium goods/fashion, not AI SaaS"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-05T20:14:10.356Z",
+        "reason": "specified by project brief (issue 01) and recorded as brand commitment in PRODUCT.md"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html",
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-11-06T00:00:00.000Z",
+        "reason": "direction decision sketches only — sub-11px text is intentional scale hierarchy communication; serve-question renders text <22px as bars anyway; not production UI"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/assigned.html",
+          ".impeccable/mocks/decision/model-pick.html"
+        ],
+        "createdAt": "2026-11-06T00:00:00.000Z",
+        "reason": "direction decision sketches — opacity-reduced decorative labels (spec keys, DWG numbers, footer data) are intentional aesthetic for precision catalog and Swiss grid worlds; not production deliverables"
+      }
+    ]
+  }
+}

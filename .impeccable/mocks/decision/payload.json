@@ -1,0 +1,49 @@
+{
+  "title": "NOIR PEN — Escolha o mundo visual",
+  "question": "O roll atribuiu Precision Instrument Catalog. Mantenha, escolha meu pick, ou re-role.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "kicker": "THE ROLL",
+      "label": "Precision Instrument Catalog",
+      "lineage": "IWC Schaffhausen / Jaeger-LeCoultre technical catalogs, 1970s–90s",
+      "thesis": "The pen revealed as mechanism: cross-section at center, specified to the tenth of a millimeter.",
+      "palette": ["#000000", "#FFFFFF", "#7C7C7C", "#BFBFBF"],
+      "materials": ["drafting film", "dimension lines", "condensed grotesk", "three-column grid"],
+      "viewport": "Three columns: spec table left · measured cross-section drawing center · DWG no. + name + CTA right. White hairlines on black ground.",
+      "risk": "Reads cold if the drawing lacks weight. No color must become an asset, not a limitation.",
+      "html": "assigned.html"
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "kicker": "IMPECCABLE'S PICK",
+      "label": "Swiss International Style",
+      "lineage": "Neue Grafik magazine / Müller-Brockmann grid system, 1950s–70s",
+      "thesis": "Type as architecture: NOIR PEN at 240px flush left, flush bottom — the grid is the product.",
+      "palette": ["#000000", "#FFFFFF"],
+      "materials": ["Helvetica Neue", "mathematical 240px column grid", "extreme scale contrast", "right-column specs panel"],
+      "viewport": "Full-height display type at 240px floods the viewport flush bottom-left. Right panel: specs list + CTA. Mathematical column lines visible at reduced opacity.",
+      "risk": "Also where most runs in this category land. Familiar and effective is a legitimate destination.",
+      "html": "model-pick.html"
+    }
+  ],
+  "reroll": {
+    "registers": ["safer", "bolder"]
+  },
+  "buildPath": {
+    "value": "code"
+  },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "The category standard",
+    "thesis": "Dark luxury landing page at full craft — floating 3D product, slow scroll reveal, editorial ultra-light type.",
+    "palette": ["#000000", "#FFFFFF"],
+    "materials": ["WebGL product render", "GSAP scroll animation", "Inter ultra-light editorial"],
+    "viewport": "Full-screen hero: pen centered and rotating on black. Tagline below at whisper scale. Scroll hint.",
+    "risk": "Indistinguishable from Montblanc, Lamy, or Pilot landing pages by design."
+  },
+  "steer": true
+}

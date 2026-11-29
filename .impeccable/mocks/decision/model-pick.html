@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'Helvetica Neue', 'Arial', sans-serif;
+    width: 1440px;
+    height: 900px;
+    overflow: hidden;
+  }
+
+  /* Grid overlay */
+  .grid-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .layout {
+    position: relative;
+    width: 1440px;
+    height: 900px;
+    z-index: 1;
+  }
+
+  /* Navigation — 72px rule line height */
+  .nav {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    padding: 0 60px;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .nav-logo {
+    font-size: 11px;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.3;
+  }
+
+  /* Primary type block — flush left, flush bottom */
+  .hero-type {
+    position: absolute;
+    left: 60px;
+    bottom: 100px;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+  }
+  .hero-line-1 {
+    display: block;
+    font-size: 240px;
+    font-weight: 100;
+    color: #fff;
+    text-transform: uppercase;
+  }
+  .hero-line-2 {
+    display: block;
+    font-size: 240px;
+    font-weight: 100;
+    color: rgba(255,255,255,0.08);
+    text-transform: uppercase;
+    margin-top: -18px;
+  }
+
+  /* Right column — specs panel, vertically centered */
+  .right-panel {
+    position: absolute;
+    right: 0;
+    top: 72px;
+    bottom: 80px;
+    width: 320px;
+    border-left: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 48px;
+    gap: 0;
+  }
+  .panel-heading {
+    font-size: 9px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    opacity: 0.25;
+    margin-bottom: 32px;
+    font-weight: 400;
+  }
+  .spec-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 10px 0;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .spec-line:last-of-type { border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .s-key {
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    opacity: 0.28;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+  .s-val {
+    font-size: 11px;
+    opacity: 0.72;
+    font-weight: 300;
+    letter-spacing: 0.03em;
+  }
+  .cta-wrap { margin-top: 36px; }
+  .cta {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-weight: 400;
+    border-top: 1px solid rgba(255,255,255,0.22);
+    padding-top: 20px;
+  }
+  .cta-price {
+    display: block;
+    font-size: 32px;
+    font-weight: 100;
+    letter-spacing: -0.02em;
+    margin-top: 8px;
+    opacity: 0.9;
+  }
+
+  /* Tagline — right of hero type, vertically mid */
+  .tagline-block {
+    position: absolute;
+    left: 60px;
+    bottom: 180px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .tagline-rule { width: 32px; height: 1px; background: rgba(255,255,255,0.3); flex-shrink: 0; }
+  .tagline {
+    font-size: 10px;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    opacity: 0.4;
+    font-weight: 300;
+  }
+
+  /* Grid lines — mathematical column structure */
+  .grid-col-line {
+    position: absolute;
+    top: 72px;
+    bottom: 80px;
+    width: 1px;
+    background: rgba(255,255,255,0.03);
+  }
+
+  /* Footer strip */
+  .footer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    padding: 0 60px;
+    justify-content: space-between;
+  }
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+  }
+  .footer-item {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    opacity: 0.18;
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+  .footer-counter {
+    font-size: 48px;
+    font-weight: 100;
+    opacity: 0.06;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Mathematical grid column lines -->
+  <div class="grid-col-line" style="left: 240px;"></div>
+  <div class="grid-col-line" style="left: 480px;"></div>
+  <div class="grid-col-line" style="left: 720px;"></div>
+  <div class="grid-col-line" style="left: 960px;"></div>
+  <div class="grid-col-line" style="left: 1120px;"></div>
+
+  <nav class="nav">
+    <span class="nav-logo">Noir Pen</span>
+    <div class="nav-right">
+      <span>Specifications</span>
+      <span>Story</span>
+      <span>Acquire</span>
+    </div>
+  </nav>
+
+  <!-- Tagline above primary type -->
+  <div class="tagline-block">
+    <div class="tagline-rule"></div>
+    <span class="tagline">Write in Black</span>
+  </div>
+
+  <!-- Primary type — full viewport width, flush left, flush bottom -->
+  <div class="hero-type">
+    <span class="hero-line-1">NOIR</span>
+    <span class="hero-line-2">PEN</span>
+  </div>
+
+  <!-- Right panel: specs + CTA -->
+  <div class="right-panel">
+    <div class="panel-heading">NP-001 Specifications</div>
+    <div class="spec-line"><span class="s-key">Weight</span><span class="s-val">28 g</span></div>
+    <div class="spec-line"><span class="s-key">Length</span><span class="s-val">138 mm</span></div>
+    <div class="spec-line"><span class="s-key">Grip Ø</span><span class="s-val">12.0 mm</span></div>
+    <div class="spec-line"><span class="s-key">Nib</span><span class="s-val">Iridium 0.5</span></div>
+    <div class="spec-line"><span class="s-key">Body</span><span class="s-val">Al 6061-T6</span></div>
+    <div class="spec-line"><span class="s-key">Finish</span><span class="s-val">Type II Black</span></div>
+    <div class="cta-wrap">
+      <span class="cta">Acquire</span>
+      <span class="cta-price">$280</span>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-left">
+      <span class="footer-item">Limited Edition · 2024</span>
+      <span class="footer-item">Free shipping worldwide</span>
+      <span class="footer-item">10-year guarantee</span>
+    </div>
+    <span class="footer-counter">01</span>
+  </footer>
+
+</div>
+</body>
+</html>

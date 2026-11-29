@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOIR PEN — NP-001</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+/* ── TOKENS ── */
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --rule-08: rgba(255,255,255,0.08);
+  --rule-05: rgba(255,255,255,0.05);
+  --fg-80: rgba(255,255,255,0.80);
+  --fg-60: rgba(255,255,255,0.60);
+  --fg-55: rgba(255,255,255,0.55);
+  --fg-40: rgba(255,255,255,0.40);
+  --fg-30: rgba(255,255,255,0.30);
+  --fg-22: rgba(255,255,255,0.22);
+  --fg-18: rgba(255,255,255,0.18);
+  --fg-07: rgba(255,255,255,0.07);
+  --fg-05: rgba(255,255,255,0.05);
+  --fg-03: rgba(255,255,255,0.03);
+  --gutter: 60px;
+  --panel: 320px;
+  --nav-h: 72px;
+  --foot-h: 80px;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', -apple-system, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+dl, dt, dd { margin: 0; padding: 0; }
+figure, figcaption { margin: 0; }
+button { font-family: inherit; }
+
+/* ensure all page sections paint in a predictable stacking order */
+.site-nav,
+.hero > *,
+.mechanism,
+.material,
+.precision,
+.voices,
+.acquire,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── NAV ── */
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--nav-h);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--rule-08);
+  background: rgba(0,0,0,0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-brand {
+  font-size: 11px;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+.nav-links {
+  display: flex;
+  gap: 48px;
+}
+.nav-links a {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--fg-30);
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--fg-80); }
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* antigravity-style particle field — follows the cursor */
+.hero > .hero-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+.hero > .hero-field.is-ready { opacity: 1; }
+
+.grid-lines {
+  position: absolute;
+  inset: var(--nav-h) 0 var(--foot-h) 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.gline {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: var(--x);
+  width: 1px;
+  background: var(--fg-03);
+  transform-origin: top center;
+}
+
+.hero-type {
+  position: absolute;
+  left: var(--gutter);
+  bottom: calc(var(--foot-h) + 20px);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  z-index: 1;
+}
+.hero-noir,
+.hero-pen {
+  display: block;
+  font-size: clamp(80px, 16.67vw, 240px);
+  font-weight: 100;
+}
+.hero-noir { color: var(--fg); }
+.hero-pen {
+  color: var(--fg-07);
+  margin-top: -0.06em;
+  user-select: none;
+  pointer-events: none;
+}
+
+.hero-tagline {
+  position: absolute;
+  left: var(--gutter);
+  bottom: calc(var(--foot-h) + clamp(80px, 10.5vw, 150px) + 44px);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 1;
+}
+.tagline-rule {
+  width: 32px; height: 1px;
+  background: var(--fg-30);
+  flex-shrink: 0;
+}
+.tagline-text {
+  font-size: 11px;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--fg-40);
+  font-weight: 300;
+}
+
+.spec-panel {
+  position: absolute;
+  right: 0;
+  top: var(--nav-h);
+  bottom: var(--foot-h);
+  width: var(--panel);
+  border-left: 1px solid var(--rule-08);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 48px;
+  z-index: 1;
+}
+.panel-label {
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--fg-22);
+  font-weight: 400;
+  margin-bottom: 28px;
+}
+.spec-list { display: block; }
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 11px 0;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+.spec-row:last-of-type {
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.spec-row dt {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--fg-22);
+  text-transform: uppercase;
+  font-weight: 400;
+}
+.spec-row dd {
+  font-size: 12px;
+  color: var(--fg-80);
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  font-family: 'Courier New', Courier, monospace;
+}
+.panel-cta { margin-top: 32px; }
+.cta-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--fg-40);
+  border-top: 1px solid rgba(255,255,255,0.22);
+  padding-top: 20px;
+}
+.cta-price {
+  display: block;
+  font-size: 36px;
+  font-weight: 100;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  margin-top: 8px;
+}
+
+.hero-foot {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: var(--foot-h);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--gutter);
+  gap: 40px;
+  z-index: 1;
+}
+.hero-datum {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--fg-30);
+  text-transform: uppercase;
+  font-weight: 300;
+}
+.hero-counter {
+  margin-left: auto;
+  font-size: 48px;
+  font-weight: 100;
+  color: rgba(255,255,255,0.05);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  user-select: none;
+}
+
+/* ── SECTION BASE ── */
+.section-pad { padding: 120px var(--gutter); }
+
+.section-hd {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 64px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule-08);
+}
+.section-num {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--fg-22);
+  font-weight: 400;
+  font-family: 'Courier New', Courier, monospace;
+}
+.section-lbl {
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--fg-22);
+  font-weight: 400;
+}
+.section-headline {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 100;
+  letter-spacing: -0.02em;
+  line-height: 1.0;
+  margin-bottom: 80px;
+}
+.section-headline-sm {
+  font-size: clamp(24px, 3vw, 40px);
+  font-weight: 100;
+  letter-spacing: -0.02em;
+  color: var(--fg-60);
+  margin-bottom: 56px;
+}
+
+/* ── MECHANISM ── */
+.mechanism {
+  border-top: 1px solid var(--rule-08);
+}
+.mechanism .section-headline {
+  max-width: 60%;
+}
+
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.principle {
+  padding: 40px 48px 40px 0;
+  border-right: 1px solid var(--rule-08);
+}
+.principle:first-child { padding-left: 0; }
+.principle:nth-child(2) { padding-left: 48px; }
+.principle:last-child {
+  border-right: none;
+  padding-right: 0;
+  padding-left: 48px;
+}
+.p-num {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--fg-22);
+  font-weight: 400;
+  font-family: 'Courier New', Courier, monospace;
+  margin-bottom: 24px;
+}
+.principle h3 {
+  font-size: 24px;
+  font-weight: 100;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+.p-datum {
+  display: block;
+  font-size: 11px;
+  font-family: 'Courier New', Courier, monospace;
+  color: var(--fg-40);
+  letter-spacing: 0.08em;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+.principle p {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--fg-55);
+}
+
+/* ── MATERIAL ── */
+.material { border-top: 1px solid var(--rule-08); }
+.material-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+.material-headline {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 100;
+  letter-spacing: -0.02em;
+  line-height: 1.0;
+}
+.material-text p {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.72;
+  color: var(--fg-60);
+  margin-bottom: 24px;
+}
+.material-text p:last-child { margin-bottom: 0; }
+
+/* ── PRECISION ── */
+.precision { border-top: 1px solid var(--rule-08); }
+
+/* scroll-locked exploded view: the tall track creates the scroll distance,
+   the sticky stage stays on screen until the whole sequence has played */
+.spec-scroll {
+  position: relative;
+  height: 720vh;               /* kept in sync with SPEC_TOTAL in JS */
+}
+.spec-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+.spec-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.spec-stage-hd {
+  position: absolute;
+  top: calc(var(--nav-h) + 48px);
+  left: var(--gutter);
+  right: var(--gutter);
+  z-index: 2;
+  pointer-events: none;
+}
+.spec-stage-hd .section-hd { margin-bottom: 28px; }
+.spec-stage-hd .section-headline-sm { margin-bottom: 0; }
+
+/* callouts: a static leader arrow that starts at the label and ends on the part */
+.callouts {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.callout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform, opacity;
+}
+.callout.is-below { flex-direction: column-reverse; }
+.callout.is-flip { align-items: flex-end; }
+.callout-body {
+  position: relative;
+  padding: 0 0 18px 20px;
+  width: max-content;
+  max-width: min(320px, 72vw);
+}
+.callout.is-below .callout-body { padding: 18px 0 0 20px; }
+.callout.is-flip .callout-body { padding-left: 0; padding-right: 20px; text-align: right; }
+.callout-idx {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--fg-30);
+  font-family: 'Courier New', Courier, monospace;
+  margin-bottom: 10px;
+}
+.callout-title {
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 100;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.callout-rows { display: block; }
+.callout-row {
+  display: flex;
+  gap: 18px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-top: 1px solid var(--rule-08);
+}
+.callout.is-flip .callout-row { justify-content: flex-end; }
+.callout-row dt {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--fg-40);
+  white-space: nowrap;
+}
+.callout-row dd {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--fg-80);
+  font-family: 'Courier New', Courier, monospace;
+  letter-spacing: 0.03em;
+}
+/* the leader: vertical rule from the label down/up to the part, arrowhead at the tip */
+.callout-leader {
+  position: relative;
+  width: 1px;
+  flex: none;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.55), rgba(255,255,255,0.9));
+}
+.callout.is-below .callout-leader {
+  background: linear-gradient(to top, rgba(255,255,255,0.55), rgba(255,255,255,0.9));
+}
+.callout-leader::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 0; height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 7px solid #fff;
+  transform: translateX(-50%);
+}
+.callout.is-below .callout-leader::after {
+  bottom: auto;
+  top: -1px;
+  border-top: none;
+  border-bottom: 7px solid #fff;
+}
+.callout-leader::before {          /* small tick where the arrow leaves the label */
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 1px;
+  background: rgba(255,255,255,0.55);
+}
+.callout.is-below .callout-leader::before { top: auto; bottom: 0; }
+.callout.is-flip .callout-leader::before { left: auto; right: 0; }
+
+.spec-stage-foot {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 40px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  pointer-events: none;
+}
+.spec-counter {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--fg-30);
+  font-family: 'Courier New', Courier, monospace;
+  min-width: 64px;
+}
+.spec-progress {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--rule-08);
+  overflow: hidden;
+}
+.spec-progress-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.45);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.spec-hint {
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--fg-30);
+  font-weight: 400;
+}
+
+.spec-table-wrap { padding: 40px var(--gutter) 120px; }
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--rule-08);
+}
+.spec-table tr {
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.spec-table th {
+  text-align: left;
+  padding: 15px 40px 15px 0;
+  width: 44%;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--fg-30);
+  vertical-align: top;
+}
+.spec-table td {
+  padding: 15px 0;
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--fg-80);
+  font-family: 'Courier New', Courier, monospace;
+  letter-spacing: 0.03em;
+  vertical-align: top;
+}
+
+/* ── VOICES ── */
+.voices { border-top: 1px solid var(--rule-08); }
+.voices .section-headline-sm {
+  margin-bottom: 0;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--rule-05);
+}
+.quotes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.quote {
+  padding: 48px;
+  border-right: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.quote:nth-child(even) { border-right: none; }
+.quote:nth-last-child(-n+2) { border-bottom: none; }
+.quote blockquote {
+  font-size: 20px;
+  font-weight: 100;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--fg-80);
+  margin-bottom: 24px;
+  font-style: italic;
+}
+.quote figcaption {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--fg-30);
+  font-weight: 400;
+}
+
+/* ── ACQUIRE ── */
+.acquire {
+  border-top: 1px solid var(--rule-08);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.acquire .section-hd {
+  padding: 120px var(--gutter) 24px;
+  margin-bottom: 0;
+}
+.acquire-inner {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: flex-end;
+  padding: 80px var(--gutter) 100px;
+}
+.acquire-edition {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--fg-30);
+  font-weight: 400;
+  margin-bottom: 24px;
+}
+.acquire-title {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 100;
+  letter-spacing: -0.02em;
+  line-height: 1.0;
+  margin-bottom: 32px;
+}
+.acquire-text {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--fg-55);
+  max-width: 400px;
+}
+.acquire-price {
+  display: block;
+  font-size: clamp(80px, 12.5vw, 180px);
+  font-weight: 100;
+  letter-spacing: -0.04em;
+  line-height: 0.88;
+  margin-bottom: 48px;
+}
+.acquire-btn {
+  display: block;
+  width: 100%;
+  padding: 20px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: var(--fg-80);
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.acquire-btn:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.6);
+  color: var(--fg);
+}
+.acquire-btn:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 4px;
+}
+
+/* ── SITE FOOTER ── */
+.site-footer {
+  padding: 32px var(--gutter);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-brand {
+  font-size: 11px;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--fg-30);
+}
+.footer-copy {
+  font-size: 11px;
+  color: var(--fg-30);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  :root { --gutter: 40px; --panel: 280px; }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --gutter: 24px;
+    --panel: 100%;
+    --nav-h: 56px;
+    --foot-h: 0px;
+  }
+  .nav-links { display: none; }
+  .grid-lines { display: none; }
+  .hero-counter { display: none; }
+
+  .hero {
+    height: auto;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--nav-h);
+    overflow: visible;
+  }
+  .hero-tagline {
+    position: relative;
+    left: auto; bottom: auto;
+    padding: 32px var(--gutter) 0;
+    order: 1;
+  }
+  .hero-type {
+    position: relative;
+    left: auto; bottom: auto;
+    padding: 16px var(--gutter) 0;
+    order: 2;
+  }
+  .spec-panel {
+    position: relative;
+    top: auto; right: auto; bottom: auto;
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--rule-08);
+    padding: 40px var(--gutter);
+    order: 3;
+    justify-content: flex-start;
+  }
+  .hero-foot {
+    position: relative;
+    order: 4;
+    flex-wrap: wrap;
+    gap: 12px;
+    height: auto;
+    padding: 24px var(--gutter);
+  }
+
+  .mechanism .section-headline { max-width: 100%; }
+  .principles { grid-template-columns: 1fr; }
+  .principle {
+    padding: 32px 0;
+    border-right: none;
+    border-bottom: 1px solid var(--rule-08);
+  }
+  .principle:nth-child(2),
+  .principle:last-child {
+    padding-left: 0;
+    padding-right: 0;
+    border-right: none;
+  }
+  .principle:last-child { border-bottom: none; }
+
+  .material-body { grid-template-columns: 1fr; gap: 40px; }
+
+  .quotes { grid-template-columns: 1fr; }
+  .quote { border-right: none; }
+  .quote:nth-last-child(-n+2) { border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .quote:last-child { border-bottom: none; }
+
+  .acquire-inner { grid-template-columns: 1fr; gap: 48px; }
+  .acquire .section-hd { padding-top: 80px; }
+
+  .spec-stage-hd { top: calc(var(--nav-h) + 28px); }
+  .spec-stage-hd .section-hd { margin-bottom: 16px; padding-bottom: 16px; }
+  .spec-stage-foot { bottom: 24px; gap: 16px; }
+  .spec-hint { display: none; }
+  .callout-body { max-width: min(260px, 64vw); padding-bottom: 14px; }
+  .callout.is-below .callout-body { padding-top: 14px; }
+  .callout-title { margin-bottom: 10px; }
+  .callout-row { flex-direction: column; gap: 2px; padding: 6px 0; }
+  .callout.is-flip .callout-row { align-items: flex-end; }
+  .spec-table-wrap { padding: 24px var(--gutter) 80px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="site-nav" aria-label="Primary">
+  <a href="#" class="nav-brand">Noir Pen</a>
+  <ul class="nav-links" role="list">
+    <li><a href="#mechanism">Mechanism</a></li>
+    <li><a href="#specifications">Specifications</a></li>
+    <li><a href="#acquire">Acquire</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero" aria-label="NOIR PEN — Write in Black">
+  <canvas class="hero-field" aria-hidden="true"></canvas>
+
+  <div class="grid-lines" aria-hidden="true">
+    <div class="gline" style="--x:240px"></div>
+    <div class="gline" style="--x:480px"></div>
+    <div class="gline" style="--x:720px"></div>
+    <div class="gline" style="--x:960px"></div>
+    <div class="gline" style="--x:1120px"></div>
+  </div>
+
+  <div class="hero-type">
+    <span class="hero-noir">NOIR</span>
+    <span class="hero-pen" aria-hidden="true">PEN</span>
+  </div>
+
+  <div class="hero-tagline" aria-hidden="true">
+    <span class="tagline-rule"></span>
+    <span class="tagline-text">Write in Black</span>
+  </div>
+
+  <aside class="spec-panel" aria-label="Specifications">
+    <p class="panel-label">NP-001 Specifications</p>
+    <dl class="spec-list">
+      <div class="spec-row"><dt>Weight</dt><dd>28 g</dd></div>
+      <div class="spec-row"><dt>Length</dt><dd>138 mm</dd></div>
+      <div class="spec-row"><dt>Grip Ø</dt><dd>12.0 mm</dd></div>
+      <div class="spec-row"><dt>Nib</dt><dd>Ir 0.5</dd></div>
+      <div class="spec-row"><dt>Body</dt><dd>Al 6061-T6</dd></div>
+      <div class="spec-row"><dt>Finish</dt><dd>Type II</dd></div>
+    </dl>
+    <div class="panel-cta">
+      <span class="cta-label">Acquire</span>
+      <span class="cta-price">$280</span>
+    </div>
+  </aside>
+
+  <footer class="hero-foot" aria-hidden="true">
+    <span class="hero-datum">Limited Edition · 2024</span>
+    <span class="hero-datum">Free shipping worldwide</span>
+    <span class="hero-datum">10-year guarantee</span>
+    <span class="hero-counter">01</span>
+  </footer>
+</section>
+
+<!-- MECHANISM -->
+<section class="mechanism section-pad" id="mechanism" aria-labelledby="mech-head">
+  <header class="section-hd">
+    <span class="section-num" aria-hidden="true">02</span>
+    <span class="section-lbl">Mechanism</span>
+  </header>
+  <h2 class="section-headline" id="mech-head">Disappears<br>into the hand.</h2>
+  <div class="principles">
+    <article class="principle">
+      <span class="p-num" aria-hidden="true">01</span>
+      <h3>Weight</h3>
+      <span class="p-datum">28 g</span>
+      <p>A 15 g grip-end bias shifts the center of mass three millimeters forward of center — balanced without engineering a counterweight into the cap.</p>
+    </article>
+    <article class="principle">
+      <span class="p-num" aria-hidden="true">02</span>
+      <h3>Geometry</h3>
+      <span class="p-datum">12.0 mm Ø</span>
+      <p>Narrow enough to close the hand fully. The slight forward taper — 12.0 to 10.8 mm over 18 mm — seats the fingers without a ridge or grip section break.</p>
+    </article>
+    <article class="principle">
+      <span class="p-num" aria-hidden="true">03</span>
+      <h3>Nib</h3>
+      <span class="p-datum">Ir 0.5 mm</span>
+      <p>Half-millimeter iridium tipping. Rigid enough to track without flex, smooth enough to run at any angle between 40° and 60°. Black only.</p>
+    </article>
+  </div>
+</section>
+
+<!-- MATERIAL -->
+<section class="material section-pad" id="material" aria-labelledby="mat-head">
+  <header class="section-hd">
+    <span class="section-num" aria-hidden="true">03</span>
+    <span class="section-lbl">Material</span>
+  </header>
+  <div class="material-body">
+    <h2 class="material-headline" id="mat-head">Written in<br>Al 6061-T6.</h2>
+    <div class="material-text">
+      <p>Aerospace aluminum — not "premium aluminum" or "aircraft grade." The 6061-T6 temper specifies the annealing and aging process precisely: solution heat-treated, then artificially aged to full hardness. The same alloy, same spec, used for bicycle frames, structural aircraft panels, and camera bodies.</p>
+      <p>The Type II anodizing is not a coating. It grows from the aluminum surface as an oxide layer 10–12 μm deep. The color is not applied — it is locked inside the material. It cannot peel because it is not a layer: it is the surface itself, converted.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRECISION -->
+<section class="precision" id="specifications" aria-labelledby="spec-head">
+  <!-- exploded view: scroll is held here until every part has been called out -->
+  <div class="spec-scroll">
+    <div class="spec-stage">
+      <canvas class="spec-canvas" aria-hidden="true"></canvas>
+
+      <div class="spec-stage-hd">
+        <header class="section-hd">
+          <span class="section-num" aria-hidden="true">04</span>
+          <span class="section-lbl">Precision</span>
+        </header>
+        <h2 class="section-headline-sm" id="spec-head">Complete specification.</h2>
+      </div>
+
+      <div class="callouts">
+        <div class="callout" data-part="nib" data-side="above">
+          <div class="callout-body">
+            <span class="callout-idx">01 / 06</span>
+            <h3 class="callout-title">Nib</h3>
+            <dl class="callout-rows">
+              <div class="callout-row"><dt>Nib material</dt><dd>Stainless, iridium-tipped</dd></div>
+              <div class="callout-row"><dt>Nib size</dt><dd>0.5 mm</dd></div>
+            </dl>
+          </div>
+          <span class="callout-leader" aria-hidden="true"></span>
+        </div>
+
+        <div class="callout is-below" data-part="grip" data-side="below">
+          <div class="callout-body">
+            <span class="callout-idx">02 / 06</span>
+            <h3 class="callout-title">Grip</h3>
+            <dl class="callout-rows">
+              <div class="callout-row"><dt>Grip diameter</dt><dd>12.0 → 10.8 mm</dd></div>
+            </dl>
+          </div>
+          <span class="callout-leader" aria-hidden="true"></span>
+        </div>
+
+        <div class="callout" data-part="cartridge" data-side="above">
+          <div class="callout-body">
+            <span class="callout-idx">03 / 06</span>
+            <h3 class="callout-title">Fill system</h3>
+            <dl class="callout-rows">
+              <div class="callout-row"><dt>Fill system</dt><dd>Cartridge/converter, international</dd></div>
+              <div class="callout-row"><dt>Ink color</dt><dd>Black only</dd></div>
+            </dl>
+          </div>
+          <span class="callout-leader" aria-hidden="true"></span>
+        </div>
+
+        <div class="callout is-below" data-part="body" data-side="below">
+          <div class="callout-body">
+            <span class="callout-idx">04 / 06</span>
+            <h3 class="callout-title">Body</h3>
+            <dl class="callout-rows">
+              <div class="callout-row"><dt>Body material</dt><dd>Al 6061-T6</dd></div>
+              <div class="callout-row"><dt>Surface treatment</dt><dd>Type II anodize, matte black</dd></div>
+              <div class="callout-row"><dt>Length, body</dt><dd>138 mm</dd></div>
+            </dl>
+          </div>
+          <span class="callout-leader" aria-hidden="true"></span>
+        </div>
+
+        <div class="callout is-below" data-part="cap" data-side="below">
+          <div class="callout-body">
+            <span class="callout-idx">05 / 06</span>
+            <h3 class="callout-title">Cap</h3>
+            <dl class="callout-rows">
+              <div class="callout-row"><dt>Cap diameter</dt><dd>13.5 mm</dd></div>
+              <div class="callout-row"><dt>Length, posted</dt><dd>154 mm</dd></div>
+            </dl>
+          </div>
+          <span class="callout-leader" aria-hidden="true"></span>
+        </div>
+
+        <div class="callout" data-part="clip" data-side="above">
+          <div class="callout-body">
+            <span class="callout-idx">06 / 06</span>
+            <h3 class="callout-title">Clip</h3>
+            <dl class="callout-rows">
+              <div class="callout-row"><dt>Clip</dt><dd>440C stainless, hardened</dd></div>
+            </dl>
+          </div>
+          <span class="callout-leader" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="spec-stage-foot" aria-hidden="true">
+        <span class="spec-counter">00 / 06</span>
+        <span class="spec-progress"><span class="spec-progress-fill"></span></span>
+        <span class="spec-hint">Scroll to disassemble</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec-table-wrap">
+    <table class="spec-table" aria-label="Full product specifications">
+      <tbody>
+        <tr><th scope="row">Designation</th><td>NOIR PEN NP-001</td></tr>
+        <tr><th scope="row">Body material</th><td>Al 6061-T6</td></tr>
+        <tr><th scope="row">Surface treatment</th><td>Type II anodize, matte black</td></tr>
+        <tr><th scope="row">Clip</th><td>440C stainless, hardened</td></tr>
+        <tr><th scope="row">Nib material</th><td>Stainless, iridium-tipped</td></tr>
+        <tr><th scope="row">Nib size</th><td>0.5 mm</td></tr>
+        <tr><th scope="row">Fill system</th><td>Cartridge/converter, international</td></tr>
+        <tr><th scope="row">Length, body</th><td>138 mm</td></tr>
+        <tr><th scope="row">Length, posted</th><td>154 mm</td></tr>
+        <tr><th scope="row">Grip diameter</th><td>12.0 → 10.8 mm</td></tr>
+        <tr><th scope="row">Cap diameter</th><td>13.5 mm</td></tr>
+        <tr><th scope="row">Weight, body</th><td>21 g</td></tr>
+        <tr><th scope="row">Weight, capped</th><td>28 g</td></tr>
+        <tr><th scope="row">Ink color</th><td>Black only</td></tr>
+        <tr><th scope="row">Edition</th><td>Limited, 2024</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- VOICES -->
+<section class="voices section-pad" id="voices" aria-labelledby="voice-head">
+  <header class="section-hd">
+    <span class="section-num" aria-hidden="true">05</span>
+    <span class="section-lbl">Voices</span>
+  </header>
+  <h2 class="section-headline-sm" id="voice-head">Those who write in black.</h2>
+  <div class="quotes" role="list">
+    <figure class="quote" role="listitem">
+      <blockquote>"After six months I stopped noticing it. That is the highest compliment I know."</blockquote>
+      <figcaption>Industrial designer, São Paulo</figcaption>
+    </figure>
+    <figure class="quote" role="listitem">
+      <blockquote>"I keep it in my shirt pocket. It is not an object I carry — it is a practice I have."</blockquote>
+      <figcaption>Architect, Berlin</figcaption>
+    </figure>
+    <figure class="quote" role="listitem">
+      <blockquote>"The clip is the only thing I would change. I would not change the clip."</blockquote>
+      <figcaption>Editor, Tokyo</figcaption>
+    </figure>
+    <figure class="quote" role="listitem">
+      <blockquote>"It writes black. Everything I need written is black."</blockquote>
+      <figcaption>Calligrapher, Kyoto</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ACQUIRE -->
+<section class="acquire" id="acquire" aria-labelledby="acq-head">
+  <header class="section-hd">
+    <span class="section-num" aria-hidden="true">06</span>
+    <span class="section-lbl">Acquire</span>
+  </header>
+  <div class="acquire-inner">
+    <div class="acquire-left">
+      <span class="acquire-edition">NP-001 · Limited Edition</span>
+      <h2 class="acquire-title" id="acq-head">Write in Black.</h2>
+      <p class="acquire-text">Free shipping worldwide. Ten-year mechanical guarantee. Ships within 48 hours of order.</p>
+    </div>
+    <div class="acquire-right">
+      <span class="acquire-price" aria-label="Price: $280">$280</span>
+      <button class="acquire-btn" type="button" aria-label="Acquire NOIR PEN NP-001 for $280">Acquire NP-001</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <span class="footer-brand">Noir Pen</span>
+  <span class="footer-copy">© 2024 NOIR PEN. Limited Edition NP-001.</span>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── SHARED HELPERS ── */
+function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+function seg(v, a, b) { return clamp01((v - a) / (b - a)); }
+function smooth(t) { return t * t * (3 - 2 * t); }
+function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ── HERO · ANTIGRAVITY PARTICLE FIELD ──
+   Reference: antigravity.google hero. Dashes rest scattered across the hero;
+   the ones inside the magnet radius are pulled onto a breathing ring centred
+   on a lagging "virtual mouse", each dash oriented radially. Dash scale falls
+   off with distance from the ring, so only the halo around the cursor reads.
+   When the pointer is idle the ring drifts on its own. */
+(function heroField() {
+  const hero   = document.getElementById('hero');
+  const canvas = hero.querySelector('.hero-field');
+  const ctx    = canvas.getContext('2d');
+
+  const CFG = {
+    viewUnits:     31.5,  /* world units across the hero height */
+    ringRadius:    7,
+    magnetRadius:  10,
+    fadeWidth:     9,     /* distance from the ring where dashes shrink to zero */
+    waveSpeed:     0.4,
+    waveAmplitude: 1,
+    fieldStrength: 10,
+    lerpSpeed:     0.1,   /* per 60 fps frame */
+    mouseLerp:     0.05,
+    pulseSpeed:    3,
+    variance:      1,
+    dashLen:       0.36,  /* world units */
+    dashWidth:     0.11,
+    idleMs:        2000
+  };
+  const BUCKETS = 10;
+  const buckets = Array.from({ length: BUCKETS }, function() { return []; });
+
+  let W = 0, H = 0, dpr = 1, U = 1, P = [];
+  const vMouse = { x: 0, y: 0 };
+  const pointer = { x: 0, y: 0, last: -1e9, has: false };
+  let running = false, lastT = 0, clock = 0;
+
+  function build() {
+    const wu = W / U, hu = H / U;
+    const count = Math.round(Math.min(1500, Math.max(360, (W * H) / 950)));
+    P = new Array(count);
+    for (let i = 0; i < count; i++) {
+      const x = (Math.random() - 0.5) * wu;
+      const y = (Math.random() - 0.5) * hu;
+      const z = (Math.random() - 0.5) * 20;
+      P[i] = {
+        mx: x, my: y, mz: z, cx: x, cy: y, cz: z,
+        t: Math.random() * 100,
+        speed: 0.01 + Math.random() / 200,
+        rr: (Math.random() - 0.5) * 2
+      };
+    }
+    vMouse.x = wu * 0.12;
+    vMouse.y = -hu * 0.08;
+  }
+
+  function resize() {
+    const r = hero.getBoundingClientRect();
+    W = r.width; H = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width  = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    U = H / CFG.viewUnits;
+    build();
+  }
+
+  function frame(now) {
+    if (!running) return;
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, lastT ? (now - lastT) / 1000 : 0.016);
+    lastT = now;
+    clock += dt;
+    const f = dt * 60;
+    const wu = W / U, hu = H / U;
+
+    /* destination: real pointer, or an idle Lissajous drift */
+    let destX, destY;
+    if (pointer.has && now - pointer.last < CFG.idleMs) {
+      destX = pointer.x; destY = pointer.y;
+    } else if (reduceMotion) {
+      destX = vMouse.x; destY = vMouse.y;
+    } else {
+      destX = Math.sin(clock * 0.5) * (wu / 4);
+      destY = Math.cos(clock * 0.5 * 2) * (hu / 4);
+    }
+    const km = 1 - Math.pow(1 - CFG.mouseLerp, f);
+    vMouse.x += (destX - vMouse.x) * km;
+    vMouse.y += (destY - vMouse.y) * km;
+
+    const kl = 1 - Math.pow(1 - CFG.lerpSpeed, f);
+    const dev = 5 / (CFG.fieldStrength + 0.1);
+    for (let b = 0; b < BUCKETS; b++) buckets[b].length = 0;
+
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i];
+      p.t += (p.speed / 2) * f;
+
+      let tx = p.mx, ty = p.my, tz = p.mz;
+      const dx = p.mx - vMouse.x, dy = p.my - vMouse.y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < CFG.magnetRadius) {
+        const ang  = Math.atan2(dy, dx);
+        const wave = Math.sin(p.t * CFG.waveSpeed + ang) * (0.5 * CFG.waveAmplitude);
+        const R    = CFG.ringRadius + wave + p.rr * dev;
+        tx = vMouse.x + R * Math.cos(ang);
+        ty = vMouse.y + R * Math.sin(ang);
+        tz = p.mz + Math.sin(p.t) * CFG.waveAmplitude;
+      }
+      p.cx += (tx - p.cx) * kl;
+      p.cy += (ty - p.cy) * kl;
+      p.cz += (tz - p.cz) * kl;
+
+      const rx = p.cx - vMouse.x, ry = p.cy - vMouse.y;
+      const rd = Math.sqrt(rx * rx + ry * ry) || 1e-4;
+      let s = 1 - Math.abs(rd - CFG.ringRadius) / CFG.fadeWidth;
+      if (s <= 0.03) continue;
+      if (s > 1) s = 1;
+      s *= (0.8 + Math.sin(p.t * CFG.pulseSpeed) * 0.2 * CFG.variance);
+      s *= 50 / (50 - p.cz);                     /* depth: nearer = larger */
+
+      const half = CFG.dashLen * s * U * 0.5;
+      const ux = rx / rd, uy = ry / rd;          /* radial orientation */
+      const px = W * 0.5 + p.cx * U, py = H * 0.5 + p.cy * U;
+      let bi = Math.floor((s / 1.3) * BUCKETS);
+      if (bi >= BUCKETS) bi = BUCKETS - 1;
+      buckets[bi].push(px - ux * half, py - uy * half, px + ux * half, py + uy * half);
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = '#fff';
+    ctx.lineCap = 'round';
+    for (let b = 0; b < BUCKETS; b++) {
+      const arr = buckets[b];
+      if (!arr.length) continue;
+      const level = ((b + 0.5) / BUCKETS) * 1.3;
+      ctx.globalAlpha = Math.min(1, 0.2 + level * 0.75);
+      ctx.lineWidth = Math.max(0.6, CFG.dashWidth * U * level);
+      ctx.beginPath();
+      for (let k = 0; k < arr.length; k += 4) {
+        ctx.moveTo(arr[k], arr[k + 1]);
+        ctx.lineTo(arr[k + 2], arr[k + 3]);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function start() { if (!running) { running = true; lastT = 0; requestAnimationFrame(frame); } }
+  function stop()  { running = false; }
+
+  window.addEventListener('pointermove', function(e) {
+    const r = hero.getBoundingClientRect();
+    pointer.x = (e.clientX - r.left - W * 0.5) / U;
+    pointer.y = (e.clientY - r.top  - H * 0.5) / U;
+    pointer.last = performance.now();
+    pointer.has = true;
+  }, { passive: true });
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  new IntersectionObserver(function(entries) {
+    entries[0].isIntersecting ? start() : stop();
+  }).observe(hero);
+
+  canvas.classList.add('is-ready');
+})();
+
+/* ── SPECIFICATIONS · EXPLODED PEN ──
+   One scroll value `u` (in stage heights, 0 = stage pinned) drives everything:
+   fly-in from depth → levitate → disassemble → call out each part in turn.
+   The tall .spec-scroll track + sticky .spec-stage hold the page on this
+   section until the sequence ends, then scrolling continues normally. */
+(function specExplode() {
+  const scroller   = document.querySelector('.spec-scroll');
+  const stage      = scroller.querySelector('.spec-stage');
+  const canvas     = stage.querySelector('.spec-canvas');
+  const counterEl  = stage.querySelector('.spec-counter');
+  const progressEl = stage.querySelector('.spec-progress-fill');
+  const hintEl     = stage.querySelector('.spec-hint');
+  const headEl     = stage.querySelector('.spec-stage-hd');
+  const navEl      = document.querySelector('.site-nav');
+  let navH         = navEl.offsetHeight;
+
+  /* scroll timeline, in stage heights */
+  const T = {
+    enterStart:   -0.8,  /* stage top 80% up the viewport: pen starts far away */
+    enterEnd:      0.6,
+    explodeStart:  1.0,
+    explodeEnd:    2.1,
+    calloutStart:  2.25,
+    step:          0.65, /* scroll per part callout */
+    fade:          0.16, /* crossfade width between callouts */
+    total:         6.4   /* pinned length; track height = (total + 1) stages */
+  };
+
+  /* part split of the single OBJ shell (model units, Y = pen axis, tip at 0,
+     clip on +Z). Bands measured from geometry + diffuse texture. */
+  const CUT  = { nib: 0.047, grip: 0.276, body: 1.158 };
+  const CLIP = { y0: 1.15, y1: 1.80, halfX: 0.046, zMin: 0.086 };
+  const CART = { y0: 0.25, y1: 0.88, r: 0.056 };       /* hidden ink cartridge */
+  const PEN_LEN = 1.9;
+  /* exploded offsets along the axis (model units) */
+  const EX = { cap: 0.16, clipLift: 0.21, cart: -0.70, grip: -0.13, nib: -0.13 };
+  const EXPLODED_MIN = -0.96, EXPLODED_MAX = PEN_LEN + EX.cap; /* ≈ 3.02 long */
+
+  function classify(x, y, z) {
+    if (y > CLIP.y0 && y < CLIP.y1 && Math.abs(x) < CLIP.halfX && z > CLIP.zMin) return 'clip';
+    if (y < CUT.nib)  return 'nib';
+    if (y < CUT.grip) return 'grip';
+    if (y < CUT.body) return 'body';
+    return 'cap';
+  }
+
+  /* callout order + where the arrow lands on each part */
+  const calloutEls = Array.from(stage.querySelectorAll('.callout'));
+  const callouts = calloutEls.map(function(el) {
+    return {
+      el: el,
+      part: el.dataset.part,
+      side: el.dataset.side,
+      leader: el.querySelector('.callout-leader'),
+      body: el.querySelector('.callout-body'),
+      w: 0, h: 0, leaderPx: 0, flip: false, shown: null
+    };
+  });
+
+  /* renderer */
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.4;
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 120);
+  camera.position.set(0, 0, 5.5);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+  const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+  keyLight.position.set(4, 7, 5);
+  scene.add(keyLight);
+  const fillLight = new THREE.DirectionalLight(0xaab0cc, 0.55);
+  fillLight.position.set(-6, -2, -4);
+  scene.add(fillLight);
+  const rimLight = new THREE.DirectionalLight(0xffffff, 0.9);
+  rimLight.position.set(0, -8, -2);
+  scene.add(rimLight);
+
+  /* ambient depth particles — drift toward the viewer while the pen flies in */
+  const N = 280;
+  const pPos = new Float32Array(N * 3), pVel = new Float32Array(N * 3);
+  const tanH = Math.tan(THREE.MathUtils.degToRad(22.5));
+  for (let i = 0; i < N; i++) {
+    const z = 2.5 - Math.random() * 34;
+    const depth = camera.position.z - z;
+    pPos[i * 3]     = (Math.random() - 0.5) * 2 * depth * tanH * 1.9;
+    pPos[i * 3 + 1] = (Math.random() - 0.5) * 2 * depth * tanH * 1.05;
+    pPos[i * 3 + 2] = z;
+    pVel[i * 3]     = (Math.random() - 0.5) * 0.0004;
+    pVel[i * 3 + 1] = (Math.random() - 0.5) * 0.0004;
+  }
+  const pGeom = new THREE.BufferGeometry();
+  pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({ size: 0.014, color: 0xffffff, transparent: true, opacity: 0.34, sizeAttenuation: true });
+  const points = new THREE.Points(pGeom, pMat);
+  scene.add(points);
+
+  /* hierarchy: root (placement, float, yaw) → axis (lay pen down: model Y → screen X)
+     → roll (spin about pen axis; clip faces up) → model (centring shift) → parts */
+  const root  = new THREE.Group();
+  const axis  = new THREE.Group();
+  const roll  = new THREE.Group();
+  const model = new THREE.Group();
+  axis.rotation.z = -Math.PI / 2;
+  root.add(axis); axis.add(roll); roll.add(model);
+  root.visible = false;
+  scene.add(root);
+
+  const parts = {};          /* name → { obj, mats:[{m, base}], anchor:{above, below} } */
+  let allMats = [];
+  let ready = false;
+
+  /* split OBJ BufferGeometry (non-indexed) into per-part geometries */
+  function splitGeometry(src) {
+    const pos = src.attributes.position.array;
+    const nor = src.attributes.normal ? src.attributes.normal.array : null;
+    const uv  = src.attributes.uv ? src.attributes.uv.array : null;
+    const tris = pos.length / 9;
+    const names = ['nib', 'grip', 'body', 'cap', 'clip'];
+    const tag = new Uint8Array(tris), counts = {};
+    names.forEach(function(n) { counts[n] = 0; });
+    for (let t = 0; t < tris; t++) {
+      const o = t * 9;
+      const n = classify(
+        (pos[o] + pos[o + 3] + pos[o + 6]) / 3,
+        (pos[o + 1] + pos[o + 4] + pos[o + 7]) / 3,
+        (pos[o + 2] + pos[o + 5] + pos[o + 8]) / 3
+      );
+      tag[t] = names.indexOf(n);
+      counts[n]++;
+    }
+    const out = {};
+    names.forEach(function(n, idx) {
+      const c = counts[n];
+      const P = new Float32Array(c * 9), Nn = nor ? new Float32Array(c * 9) : null, Uv = uv ? new Float32Array(c * 6) : null;
+      let w = 0;
+      for (let t = 0; t < tris; t++) {
+        if (tag[t] !== idx) continue;
+        P.set(pos.subarray(t * 9, t * 9 + 9), w * 9);
+        if (Nn) Nn.set(nor.subarray(t * 9, t * 9 + 9), w * 9);
+        if (Uv) Uv.set(uv.subarray(t * 6, t * 6 + 6), w * 6);
+        w++;
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+      if (Nn) g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
+      if (Uv) g.setAttribute('uv', new THREE.BufferAttribute(Uv, 2));
+      g.computeBoundingBox();
+      out[n] = g;
+    });
+    return out;
+  }
+
+  /* dark disc that closes the opening left by a cut, so parts read as solid */
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x070707, roughness: 0.85, metalness: 0.1, side: THREE.DoubleSide });
+  const discGeom = new THREE.CircleGeometry(1, 48);
+  function addCutCap(parent, geom, yCut, inward) {
+    const p = geom.attributes.position.array;
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < p.length; i += 3) {
+      if (Math.abs(p[i + 1] - yCut) > 0.01) continue;
+      if (p[i] < x0) x0 = p[i]; if (p[i] > x1) x1 = p[i];
+      if (p[i + 2] < z0) z0 = p[i + 2]; if (p[i + 2] > z1) z1 = p[i + 2];
+    }
+    if (x0 > x1) return;
+    const disc = new THREE.Mesh(discGeom, capMat);
+    disc.rotation.x = -Math.PI / 2;
+    disc.scale.set((x1 - x0) / 2 * 0.97, (z1 - z0) / 2 * 0.97, 1);
+    disc.position.set((x0 + x1) / 2, yCut + inward * 0.004, (z0 + z1) / 2);
+    parent.add(disc);
+  }
+
+  function registerPart(name, obj, mats) {
+    const box = new THREE.Box3().setFromObject(obj);
+    const cy = (box.min.y + box.max.y) / 2;
+    parts[name] = {
+      obj: obj,
+      mats: mats.map(function(m) { return { m: m, base: m.color.clone() }; }),
+      anchor: {
+        above: new THREE.Vector3(0, cy, box.max.z + 0.03),
+        below: new THREE.Vector3(0, cy, box.min.z - 0.03)
+      }
+    };
+    allMats = allMats.concat(mats);
+  }
+
+  function buildCartridge(mat) {
+    const g = new THREE.Group();
+    const metal = new THREE.MeshStandardMaterial({ color: 0xc9c9c9, metalness: 0.75, roughness: 0.28, transparent: true });
+    const ink   = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, metalness: 0.35, roughness: 0.22, transparent: true });
+    const nose  = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.038, 0.06, 32), metal);
+    nose.position.y = CART.y0 + 0.03;
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(CART.r + 0.003, CART.r + 0.003, 0.03, 40), metal);
+    collar.position.y = CART.y0 + 0.075;
+    const tubeLen = CART.y1 - CART.y0 - 0.09 - CART.r * 0.5;
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(CART.r, CART.r, tubeLen, 40), ink);
+    tube.position.y = CART.y0 + 0.09 + tubeLen / 2;
+    const end = new THREE.Mesh(new THREE.SphereGeometry(CART.r, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), ink);
+    end.scale.y = 0.5;
+    end.position.y = CART.y0 + 0.09 + tubeLen;
+    g.add(nose, collar, tube, end);
+    return { group: g, mats: [metal, ink] };
+  }
+
+  /* load textures + OBJ, then assemble the part rig */
+  const texLoader = new THREE.TextureLoader();
+  const BASE = 'assets/pen/';
+
+  /* opened straight from disk (file://): browsers block fetch() and WebGL
+     textures there, so pull the same assets from a bundled <script> instead */
+  function loadBundle() {
+    if (location.protocol !== 'file:') return Promise.resolve(null);
+    return new Promise(function(res) {
+      const s = document.createElement('script');
+      s.src = BASE + 'pen-data.js';
+      s.onload  = function() { res(window.NOIR_PEN_DATA || null); };
+      s.onerror = function() { res(null); };
+      document.head.appendChild(s);
+    });
+  }
+
+  loadBundle().then(function(bundle) {
+  function loadTex(name) {
+    const src = bundle ? bundle.tex[name] : BASE + name;
+    return new Promise(function(res) { texLoader.load(src, res); });
+  }
+  function loadObj(done) {
+    if (bundle) done(new THREE.OBJLoader().parse(bundle.obj));
+    else new THREE.OBJLoader().load(BASE + 'base.obj', done);
+  }
+
+  return Promise.all([
+    loadTex('texture_diffuse.png'), loadTex('texture_normal.png'),
+    loadTex('texture_metallic.png'), loadTex('texture_roughness.png')
+  ]).then(function(tx) {
+    tx[0].encoding = THREE.sRGBEncoding;
+    const baseMat = new THREE.MeshStandardMaterial({
+      map: tx[0], normalMap: tx[1], metalnessMap: tx[2], roughnessMap: tx[3],
+      metalness: 1.0, roughness: 0.1, transparent: true, opacity: 1
+    });
+
+    loadObj(function(obj) {
+      let src = null;
+      obj.traverse(function(c) { if (c.isMesh && !src) src = c.geometry; });
+      const geos = splitGeometry(src);
+
+      ['nib', 'grip', 'body', 'cap', 'clip'].forEach(function(n) {
+        const mat = baseMat.clone();
+        const holder = new THREE.Group();
+        holder.add(new THREE.Mesh(geos[n], mat));
+        model.add(holder);
+        registerPart(n, holder, [mat]);
+      });
+      addCutCap(parts.nib.obj,  geos.nib,  CUT.nib,  -1);
+      addCutCap(parts.grip.obj, geos.grip, CUT.nib,  +1);
+      addCutCap(parts.grip.obj, geos.grip, CUT.grip, -1);
+      addCutCap(parts.body.obj, geos.body, CUT.grip, +1);
+      addCutCap(parts.body.obj, geos.body, CUT.body, -1);
+      addCutCap(parts.cap.obj,  geos.cap,  CUT.body, +1);
+
+      const cart = buildCartridge();
+      model.add(cart.group);
+      registerPart('cartridge', cart.group, cart.mats);
+
+      /* callout anchors for the cap point at the barrel, not the clip */
+      ready = true;      root.visible = true;
+      resize();
+    });
+  });
+  });
+
+  /* ── layout ── */
+  let W = 1, H = 1, visW = 1, visH = 1, fit = 1;
+  function resize() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    navH = navEl.offsetHeight;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+    visH = 2 * camera.position.z * tanH;
+    visW = visH * camera.aspect;
+    const frac = camera.aspect < 1 ? 0.92 : 0.76;
+    fit = (visW * frac) / (EXPLODED_MAX - EXPLODED_MIN);
+    scroller.style.height = Math.round((T.total + 1) * H) + 'px';
+
+    const leaderPx = Math.max(48, Math.min(130, H * 0.12));
+    callouts.forEach(function(c) {
+      const r = c.body.getBoundingClientRect();
+      c.w = r.width; c.h = r.height;
+      c.leaderPx = leaderPx;
+    });
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  /* callout boxes change size once Inter arrives — measure again */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+
+  /* ── per-frame state ── */
+  let uSmooth = null, running = false, lastT = 0, clock = 0, lastHeadO = '';
+  const v3 = new THREE.Vector3();
+
+  function setOpacity(a) {
+    for (let i = 0; i < allMats.length; i++) {
+      const m = allMats[i];
+      const wantT = a < 0.999;
+      if (m.transparent !== wantT) { m.transparent = wantT; m.needsUpdate = true; }
+      m.opacity = a;
+    }
+  }
+
+  function project(part, side) {
+    v3.copy(parts[part].anchor[side]);
+    parts[part].obj.localToWorld(v3);
+    v3.project(camera);
+    return { x: (v3.x + 1) * 0.5 * W, y: (1 - v3.y) * 0.5 * H };
+  }
+
+  function calloutOpacity(k, u) {
+    const s = T.calloutStart + k * T.step, e = s + T.step, h = T.fade / 2;
+    const fin = smooth(seg(u, s - h, s + h));
+    const fout = k === callouts.length - 1 ? 0 : smooth(seg(u, e - h, e + h));
+    return fin * (1 - fout);
+  }
+
+  function update(u, dt) {
+    clock += dt;
+
+    /* fly-in from depth */
+    const e  = seg(u, T.enterStart, T.enterEnd);
+    const eo = easeOutCubic(e);
+    const z  = -34 * (1 - eo);
+    const alpha = smooth(seg(e, 0.0, 0.55));
+    points.position.z = eo * 6;
+
+    /* disassembly progress */
+    const x     = seg(u, T.explodeStart, T.explodeEnd);
+    const capP  = easeInOutCubic(seg(x, 0.00, 0.40));
+    const clipP = easeInOutCubic(seg(x, 0.25, 0.60));
+    const cartP = easeInOutCubic(seg(x, 0.35, 0.80));
+    const gripP = easeInOutCubic(seg(x, 0.62, 0.92));
+    const nibP  = easeInOutCubic(seg(x, 0.72, 1.00));
+    const allP  = easeInOutCubic(x);
+
+    if (ready) {
+      parts.cap.obj.position.y  = EX.cap * capP;
+      parts.clip.obj.position.y = EX.cap * capP;
+      parts.clip.obj.position.z = EX.clipLift * clipP;
+      parts.cartridge.obj.position.y = EX.cart * cartP;
+      parts.grip.obj.position.y = EX.cart * cartP + EX.grip * gripP;
+      parts.nib.obj.position.y  = parts.grip.obj.position.y + EX.nib * nibP;
+      /* keep the assembly centred while it grows */
+      const cAssembled = PEN_LEN / 2, cExploded = (EXPLODED_MIN + EXPLODED_MAX) / 2;
+      model.position.y = -(cAssembled + (cExploded - cAssembled) * allP);
+      setOpacity(alpha);
+    }
+
+    /* placement + levitation (pen stays lying down the whole time) */
+    const floatAmt = reduceMotion ? 0 : 1;
+    root.scale.setScalar(fit);
+    root.position.set(0, -visH * 0.035 + Math.sin(clock * 0.9) * 0.035 * floatAmt, z);
+    root.rotation.y = -0.14 + Math.sin(clock * 0.5) * 0.025 * floatAmt;
+    roll.rotation.y = -Math.PI / 2 + 0.5 - (1 - eo) * 2.2 + Math.sin(clock * 0.6) * 0.03 * floatAmt;
+
+    /* callouts: crossfade one after another, highlight the active part */
+    const inCallouts = smooth(seg(u, T.calloutStart - T.fade, T.calloutStart + T.fade * 0.5));
+    /* section title steps back while the callouts own the stage, so an
+       "above" label never lands on top of it */
+    const headO = (1 - smooth(seg(u, T.calloutStart - T.fade * 2, T.calloutStart))).toFixed(3);
+    if (headO !== lastHeadO) { headEl.style.opacity = headO; lastHeadO = headO; }
+    let active = -1, best = 0;
+    const ops = callouts.map(function(c, k) {
+      const o = calloutOpacity(k, u);
+      if (o > best) { best = o; active = k; }
+      return o;
+    });
+
+    if (ready) {
+      const lvl = {};
+      callouts.forEach(function(c, k) { lvl[c.part] = 1 - inCallouts * (1 - ops[k]) * 0.72; });
+      Object.keys(parts).forEach(function(name) {
+        const l = lvl[name] !== undefined ? lvl[name] : 1;
+        parts[name].mats.forEach(function(pm) { pm.m.color.copy(pm.base).multiplyScalar(l); });
+      });
+    }
+
+    scene.updateMatrixWorld();
+    const top = navH + 12;
+    callouts.forEach(function(c, k) {
+      const o = ops[k];
+      if (o < 0.005 || !ready) {
+        if (c.shown !== false) { c.el.style.visibility = 'hidden'; c.el.style.opacity = '0'; c.shown = false; }
+        return;
+      }
+      const a = project(c.part, c.side);
+      const gap = 6;
+      const flip = a.x + c.w > W - 24;
+      if (flip !== c.flip) { c.flip = flip; c.el.classList.toggle('is-flip', flip); }
+      let L = c.leaderPx;
+      let y;
+      if (c.side === 'above') {
+        L = Math.max(28, Math.min(L, a.y - gap - c.h - top));
+        y = a.y - gap - c.h - L;
+      } else {
+        L = Math.max(28, Math.min(L, H - 70 - (a.y + gap + c.h)));
+        y = a.y + gap;
+      }
+      const xPos = flip ? a.x - c.w + 0.5 : a.x - 0.5;
+      const drift = (1 - o) * 10 * (c.side === 'above' ? -1 : 1);
+      c.leader.style.height = L.toFixed(1) + 'px';
+      c.el.style.transform = 'translate3d(' + xPos.toFixed(1) + 'px,' + (y + drift).toFixed(1) + 'px,0)';
+      c.el.style.opacity = o.toFixed(3);
+      if (c.shown !== true) { c.el.style.visibility = 'visible'; c.shown = true; }
+    });
+
+    /* footer: counter, progress, hint */
+    const shown = active >= 0 && best > 0.5 ? active + 1 : 0;
+    const label = (shown < 10 ? '0' : '') + shown + ' / 0' + callouts.length;
+    if (counterEl.textContent !== label) counterEl.textContent = label;
+    progressEl.style.transform = 'scaleX(' + clamp01(u / T.total).toFixed(4) + ')';
+    hintEl.style.opacity = (smooth(seg(u, 0.1, 0.6)) * (1 - smooth(seg(u, T.explodeStart - 0.1, T.explodeStart + 0.35)))).toFixed(3);
+
+    /* particles drift */
+    const pos = pGeom.attributes.position.array;
+    for (let i = 0; i < N; i++) {
+      pos[i * 3]     += pVel[i * 3];
+      pos[i * 3 + 1] += pVel[i * 3 + 1];
+    }
+    pGeom.attributes.position.needsUpdate = true;
+
+    renderer.render(scene, camera);
+  }
+
+  function readU() {
+    return -scroller.getBoundingClientRect().top / H;
+  }
+
+  function frame(now) {
+    if (!running) return;
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, lastT ? (now - lastT) / 1000 : 0.016);
+    lastT = now;
+    const u = readU();
+    if (uSmooth === null) uSmooth = u;
+    uSmooth += (u - uSmooth) * (1 - Math.exp(-dt * 7));
+    update(uSmooth, dt);
+  }
+
+  new IntersectionObserver(function(entries) {
+    if (entries[0].isIntersecting) {
+      if (!running) { running = true; lastT = 0; requestAnimationFrame(frame); }
+    } else {
+      running = false;
+    }
+  }, { rootMargin: '10% 0px' }).observe(scroller);
+})();
+
+/* ── HERO ENTRANCE ── */
+const heroTl = gsap.timeline({ delay: 0.15 });
+
+heroTl
+  .from('.gline', {
+    scaleY: 0,
+    duration: 1.4,
+    stagger: { amount: 0.5, from: 'random' },
+    ease: 'expo.inOut',
+    transformOrigin: 'top center'
+  })
+  .from('.site-nav', {
+    opacity: 0, y: -16,
+    duration: 0.5,
+    ease: 'expo.out'
+  }, 0.1)
+  .from('.hero-noir', {
+    opacity: 0, y: 60,
+    letterSpacing: '0.08em',
+    duration: 1.0,
+    ease: 'expo.out'
+  }, 0.3)
+  .from('.hero-pen', {
+    opacity: 0,
+    duration: 0.8,
+    ease: 'power2.out'
+  }, 0.95)
+  .from('.hero-tagline', {
+    opacity: 0, x: -20,
+    duration: 0.6,
+    ease: 'expo.out'
+  }, 0.65)
+  .from('.spec-panel', {
+    opacity: 0, x: 24,
+    duration: 0.8,
+    ease: 'expo.out'
+  }, 0.5)
+  .from('.panel-label', {
+    opacity: 0,
+    duration: 0.4,
+    ease: 'power2.out'
+  }, 0.9)
+  .from('.spec-row', {
+    opacity: 0, y: 8,
+    duration: 0.5,
+    stagger: 0.06,
+    ease: 'expo.out'
+  }, 1.0)
+  .from('.panel-cta', {
+    opacity: 0, y: 8,
+    duration: 0.4,
+    ease: 'expo.out'
+  }, 1.45)
+  .from('.hero-foot', {
+    opacity: 0,
+    duration: 0.5,
+    ease: 'power2.out'
+  }, 1.1);
+
+/* ── HERO SCROLL PARALLAX ── */
+gsap.to('.hero-type', {
+  y: '-20%',
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '.hero',
+    start: 'top top',
+    end: 'bottom top',
+    scrub: 1.5
+  }
+});
+
+gsap.to('.spec-panel', {
+  opacity: 0.3,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '.hero',
+    start: '40% top',
+    end: 'bottom top',
+    scrub: 1
+  }
+});
+
+gsap.to('.hero-tagline', {
+  opacity: 0,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '.hero',
+    start: '30% top',
+    end: '70% top',
+    scrub: 1
+  }
+});
+
+/* ── SECTION ENTRANCES ── */
+document.querySelectorAll('.mechanism, .material, .precision, .voices, .acquire').forEach(section => {
+  gsap.from(section.querySelector('.section-hd'), {
+    opacity: 0, y: 16,
+    duration: 0.6,
+    ease: 'expo.out',
+    scrollTrigger: { trigger: section, start: 'top 78%', once: true }
+  });
+
+  const headline = section.querySelector(
+    '.section-headline, .material-headline, .acquire-title'
+  );
+  if (headline) {
+    gsap.from(headline, {
+      opacity: 0, y: 32,
+      duration: 0.9,
+      ease: 'expo.out',
+      scrollTrigger: { trigger: section, start: 'top 74%', once: true }
+    });
+  }
+
+  const smHeadline = section.querySelector('.section-headline-sm');
+  if (smHeadline) {
+    gsap.from(smHeadline, {
+      opacity: 0, y: 24,
+      duration: 0.7,
+      ease: 'expo.out',
+      scrollTrigger: { trigger: section, start: 'top 74%', once: true }
+    });
+  }
+
+  const children = section.querySelectorAll(
+    '.principle, .material-text, .spec-table tbody tr, .quote'
+  );
+  if (children.length) {
+    /* the spec table sits after the scroll-locked stage: trigger on the table itself */
+    const childTrigger = section.querySelector('.spec-table') || section;
+    gsap.from(children, {
+      opacity: 0, y: 20,
+      duration: 0.65,
+      stagger: 0.07,
+      ease: 'expo.out',
+      scrollTrigger: { trigger: childTrigger, start: 'top 85%', once: true }
+    });
+  }
+});
+
+/* ── ACQUIRE PRICE COUNT-UP FEEL ── */
+ScrollTrigger.create({
+  trigger: '.acquire',
+  start: 'top 60%',
+  once: true,
+  onEnter() {
+    gsap.from('.acquire-price', {
+      opacity: 0,
+      y: 48,
+      letterSpacing: '0.04em',
+      duration: 1.1,
+      ease: 'expo.out'
+    });
+    gsap.from('.acquire-btn', {
+      opacity: 0, y: 16,
+      duration: 0.6,
+      delay: 0.4,
+      ease: 'expo.out'
+    });
+    gsap.from('.acquire-left > *', {
+      opacity: 0, y: 20,
+      duration: 0.6,
+      stagger: 0.1,
+      ease: 'expo.out'
+    });
+  }
+});
+</script>
+</body>
+</html>

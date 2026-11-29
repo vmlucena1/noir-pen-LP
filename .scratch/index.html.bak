@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOIR PEN — Write in Black</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: #000;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ===== THREE.JS CANVAS ===== */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.75rem 4rem;
+    }
+
+    .nav-logo {
+      font-weight: 200;
+      font-size: 0.85rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: #fff;
+      text-decoration: none;
+      opacity: 0.9;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 3rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 300;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+    }
+
+    .nav-links a:hover { opacity: 1; }
+
+    /* ===== CONTENT WRAPPER ===== */
+    .content { position: relative; z-index: 10; }
+
+    /* ===== HERO ===== */
+    #hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 4rem;
+      position: relative;
+    }
+
+    .hero-text { max-width: 48%; }
+
+    .hero-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 2rem;
+    }
+
+    .hero-title {
+      font-size: clamp(4.5rem, 11vw, 10rem);
+      font-weight: 100;
+      letter-spacing: -0.03em;
+      line-height: 0.88;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-tagline {
+      font-size: clamp(0.9rem, 1.8vw, 1.3rem);
+      font-weight: 200;
+      letter-spacing: 0.6em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      margin-bottom: 3.5rem;
+    }
+
+    .cta-btn {
+      display: inline-block;
+      padding: 0.9rem 2.8rem;
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      font-weight: 300;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .cta-btn:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.7);
+    }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.6875rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      opacity: 0.25;
+    }
+
+    /* ===== SECTIONS COMMON ===== */
+    section { position: relative; z-index: 10; }
+
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 9rem 4rem;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      opacity: 0.35;
+      margin-bottom: 4rem;
+    }
+
+    .section-title {
+      font-size: clamp(2.5rem, 5vw, 4.5rem);
+      font-weight: 100;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      margin-bottom: 2rem;
+    }
+
+    .section-body {
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.85;
+      opacity: 0.72;
+      max-width: 52ch;
+    }
+
+    /* ===== FEATURES ===== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3rem;
+      margin-top: 5rem;
+    }
+
+    .feature-item {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 2rem;
+    }
+
+    .feature-number {
+      font-size: 0.6875rem;
+      letter-spacing: 0.35em;
+      opacity: 0.25;
+      margin-bottom: 1.5rem;
+    }
+
+    .feature-title {
+      font-size: 1.05rem;
+      font-weight: 200;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.9rem;
+    }
+
+    .feature-desc {
+      font-size: 0.82rem;
+      font-weight: 300;
+      line-height: 1.75;
+      opacity: 0.65;
+    }
+
+    /* ===== STORY ===== */
+    #story { background: rgba(255,255,255,0.015); }
+
+    .story-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8rem;
+      align-items: center;
+    }
+
+    .story-quote {
+      font-size: clamp(1.3rem, 2.5vw, 2rem);
+      font-weight: 100;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      border-left: 1px solid rgba(255,255,255,0.15);
+      padding-left: 2.5rem;
+      font-style: italic;
+      opacity: 0.7;
+    }
+
+    /* ===== SHOWCASE ===== */
+    #showcase .section-inner { text-align: center; }
+
+    .showcase-visual {
+      width: 100%;
+      height: 380px;
+      border: 1px solid rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .showcase-visual::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.025) 0%, transparent 65%);
+    }
+
+    .showcase-label-big {
+      font-size: clamp(5rem, 14vw, 14rem);
+      font-weight: 100;
+      letter-spacing: -0.04em;
+      opacity: 0.04;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .showcase-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 4rem;
+      text-align: left;
+    }
+
+    .spec-item {
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding-top: 1.5rem;
+    }
+
+    .spec-label {
+      font-size: 0.6875rem;
+      letter-spacing: 0.35em;
+      opacity: 0.3;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .spec-value {
+      font-size: 0.9rem;
+      font-weight: 200;
+      line-height: 1.5;
+    }
+
+    /* ===== TESTIMONIALS ===== */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.5rem;
+      margin-top: 5rem;
+    }
+
+    .testimonial-item {
+      padding: 2.5rem;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .testimonial-text {
+      font-size: 0.9rem;
+      font-weight: 300;
+      line-height: 1.85;
+      opacity: 0.75;
+      margin-bottom: 2rem;
+      font-style: italic;
+    }
+
+    .testimonial-author {
+      font-size: 0.6875rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0.35;
+    }
+
+    /* ===== BUY ===== */
+    #buy { text-align: center; }
+
+    #buy .section-inner {
+      padding-top: 10rem;
+      padding-bottom: 10rem;
+    }
+
+    .buy-price {
+      font-size: clamp(3.5rem, 7vw, 7rem);
+      font-weight: 100;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+
+    .buy-desc {
+      font-size: 0.72rem;
+      letter-spacing: 0.3em;
+      opacity: 0.35;
+      margin-bottom: 3.5rem;
+      text-transform: uppercase;
+    }
+
+    .cta-btn-large {
+      display: inline-block;
+      padding: 1.1rem 5rem;
+      background: #fff;
+      color: #000;
+      text-decoration: none;
+      font-size: 0.72rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      font-weight: 400;
+      transition: opacity 0.3s;
+    }
+
+    .cta-btn-large:hover { opacity: 0.8; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 2rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 10;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      opacity: 0.25;
+      text-transform: uppercase;
+    }
+
+    /* ===== MOBILE ===== */
+    @media (max-width: 767px) {
+      nav { padding: 1.5rem 1.5rem; }
+      .nav-links { display: none; }
+
+      #hero { padding: 0 1.5rem; }
+      .hero-text { max-width: 100%; }
+
+      .section-inner { padding: 5rem 1.5rem; }
+
+      .features-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+      }
+
+      .story-layout {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+
+      .testimonials-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .showcase-specs {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      footer { padding: 2rem 1.5rem; }
+    }
+
+    @media (max-width: 480px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .showcase-specs { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="content">
+
+  <nav>
+    <a href="#" class="nav-logo">Noir Pen</a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#story">Story</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+      <li><a href="#buy">Buy</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-text">
+      <p class="hero-label">Limited Edition · 2024</p>
+      <h1 class="hero-title">NOIR<br>PEN</h1>
+      <p class="hero-tagline">Write in Black</p>
+      <a href="#buy" class="cta-btn">Acquire Now</a>
+    </div>
+    <p class="hero-scroll-hint">Scroll to explore</p>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="section-inner">
+      <p class="section-label">01 — Specifications</p>
+      <h2 class="section-title">Engineered for<br>the discerning hand</h2>
+      <p class="section-body">Every millimeter of NOIR PEN is a decision. No ornament without purpose. No weight without meaning.</p>
+
+      <div class="features-grid">
+        <div class="feature-item">
+          <p class="feature-number">01</p>
+          <h3 class="feature-title">Precision Tip</h3>
+          <p class="feature-desc">0.5mm iridium-tipped nib. Consistent line weight from first stroke to last.</p>
+        </div>
+        <div class="feature-item">
+          <p class="feature-number">02</p>
+          <h3 class="feature-title">Anodized Aluminum Body</h3>
+          <p class="feature-desc">Aircraft-grade aluminum, type II hard-anodized. Matte black, permanent.</p>
+        </div>
+        <div class="feature-item">
+          <p class="feature-number">03</p>
+          <h3 class="feature-title">Refillable Ink</h3>
+          <p class="feature-desc">Accepts standard International cartridges. Write forever — not disposable.</p>
+        </div>
+        <div class="feature-item">
+          <p class="feature-number">04</p>
+          <h3 class="feature-title">Ergonomic Grip</h3>
+          <p class="feature-desc">Circumference calculated for 3-hour sessions. No fatigue by design.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section id="story">
+    <div class="section-inner">
+      <p class="section-label">02 — Origin</p>
+      <div class="story-layout">
+        <div>
+          <h2 class="section-title">Black is not an<br>absence. It is a<br>decision.</h2>
+          <p class="section-body">NOIR PEN was born from frustration with pens that look like tools and function like toys. We spent two years on the geometry of the grip alone. The result is a writing instrument that disappears into your hand — and reappears on the page as pure intention.</p>
+        </div>
+        <blockquote class="story-quote">
+          "The best writing instrument is the one you stop thinking about."
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOWCASE -->
+  <section id="showcase">
+    <div class="section-inner">
+      <p class="section-label">03 — Materials</p>
+      <h2 class="section-title">What it is made of</h2>
+
+      <div class="showcase-visual">
+        <span class="showcase-label-big">NOIR</span>
+      </div>
+
+      <div class="showcase-specs">
+        <div class="spec-item">
+          <p class="spec-label">Body</p>
+          <p class="spec-value">Type II Anodized Aluminum 6061-T6</p>
+        </div>
+        <div class="spec-item">
+          <p class="spec-label">Nib</p>
+          <p class="spec-value">Stainless steel, iridium tip, 0.5mm</p>
+        </div>
+        <div class="spec-item">
+          <p class="spec-label">Weight</p>
+          <p class="spec-value">28g uncapped · 36g posted</p>
+        </div>
+        <div class="spec-item">
+          <p class="spec-label">Length</p>
+          <p class="spec-value">138mm · 160mm posted</p>
+        </div>
+        <div class="spec-item">
+          <p class="spec-label">Diameter</p>
+          <p class="spec-value">12mm at grip · 14mm at barrel</p>
+        </div>
+        <div class="spec-item">
+          <p class="spec-label">Ink system</p>
+          <p class="spec-value">International standard cartridge/converter</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials">
+    <div class="section-inner">
+      <p class="section-label">04 — Reviews</p>
+      <h2 class="section-title">What they say</h2>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-item">
+          <p class="testimonial-text">"I have used Mont Blanc, Lamy, and Pilot pens for thirty years. NOIR PEN changed my handwriting. I did not expect that."</p>
+          <p class="testimonial-author">— M. Ferreira, Architect</p>
+        </div>
+        <div class="testimonial-item">
+          <p class="testimonial-text">"The balance is extraordinary. It sits in your hand like it was made for it, because it was. My margins have never been this clean."</p>
+          <p class="testimonial-author">— S. Tanaka, Editor</p>
+        </div>
+        <div class="testimonial-item">
+          <p class="testimonial-text">"I bought two. One to use, one to look at. It is the most honest object in my studio."</p>
+          <p class="testimonial-author">— L. Beaumont, Illustrator</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUY -->
+  <section id="buy">
+    <div class="section-inner">
+      <p class="section-label">05 — Acquire</p>
+      <p class="buy-price">$280</p>
+      <p class="buy-desc">Free shipping · 10-year warranty · Handcrafted</p>
+      <a href="#" class="cta-btn-large">Buy Now</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>NOIR PEN © 2024</span>
+    <span>Write in Black</span>
+  </footer>
+
+</div>
+
+<!-- THREE.JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- GSAP + ScrollTrigger -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+<script>
+  // ===== THREE.JS SETUP =====
+  const canvas = document.getElementById('bg-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 7);
+
+  // ===== LIGHTING =====
+  scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+
+  const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.0);
+  dirLight1.position.set(3, 4, 3);
+  scene.add(dirLight1);
+
+  const dirLight2 = new THREE.DirectionalLight(0x6688cc, 0.6);
+  dirLight2.position.set(-3, -1, -2);
+  scene.add(dirLight2);
+
+  const pointLight = new THREE.PointLight(0xffffff, 1.0, 20);
+  pointLight.position.set(1, 2, 4);
+  scene.add(pointLight);
+
+  // ===== MATERIALS =====
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: 0x111111,
+    metalness: 1,
+    roughness: 0.1
+  });
+  const chromeMat = new THREE.MeshStandardMaterial({
+    color: 0xbbbbbb,
+    metalness: 1,
+    roughness: 0.04
+  });
+  const capMat = new THREE.MeshStandardMaterial({
+    color: 0x080808,
+    metalness: 0.9,
+    roughness: 0.15
+  });
+
+  // ===== PEN MODEL =====
+  // Body: CylinderGeometry(radiusTop, radiusBottom, height, segments)
+  // Pen oriented along Y axis: cap at +Y, nib at -Y
+  const pen = new THREE.Group();
+
+  // Main barrel
+  const barrelGeo = new THREE.CylinderGeometry(0.09, 0.11, 2.2, 32);
+  pen.add(new THREE.Mesh(barrelGeo, bodyMat));
+
+  // Tip cone — ConeGeometry apex is at +Y by default.
+  // Rotate PI on X so apex points down (nib direction).
+  // Body bottom edge: y = -1.1 (half of 2.2)
+  // Cone height: 0.5, so half = 0.25
+  // After PI rotation: base(top)=center+0.25, apex(bottom)=center-0.25
+  // Want base at -1.1 → center = -1.1 - 0.25 = -1.35
+  const tipGeo = new THREE.ConeGeometry(0.11, 0.5, 32);
+  const tipMesh = new THREE.Mesh(tipGeo, chromeMat);
+  tipMesh.rotation.x = Math.PI;
+  tipMesh.position.y = -1.35;
+  pen.add(tipMesh);
+
+  // Nib ball at apex
+  const nibGeo = new THREE.SphereGeometry(0.022, 16, 8);
+  const nibMesh = new THREE.Mesh(nibGeo, new THREE.MeshStandardMaterial({ color: 0xdddddd, metalness: 1, roughness: 0.02 }));
+  nibMesh.position.y = -1.6;
+  pen.add(nibMesh);
+
+  // Cap cylinder
+  // Body top edge: y = +1.1
+  // Cap height: 0.6, so cap spans 1.1 to 1.7, center at 1.4
+  const capGeo = new THREE.CylinderGeometry(0.1, 0.1, 0.6, 32);
+  const capMesh = new THREE.Mesh(capGeo, capMat);
+  capMesh.position.y = 1.4;
+  pen.add(capMesh);
+
+  // Cap top hemisphere
+  const capTopGeo = new THREE.SphereGeometry(0.1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+  const capTopMesh = new THREE.Mesh(capTopGeo, capMat);
+  capTopMesh.position.y = 1.7;
+  pen.add(capTopMesh);
+
+  // Ring between barrel and cap
+  const ringGeo = new THREE.TorusGeometry(0.1, 0.012, 16, 64);
+  const ringMesh = new THREE.Mesh(ringGeo, chromeMat);
+  ringMesh.rotation.x = Math.PI / 2;
+  ringMesh.position.y = 1.1;
+  pen.add(ringMesh);
+
+  // Clip (thin box on cap side)
+  const clipGeo = new THREE.BoxGeometry(0.014, 0.72, 0.038);
+  const clipMesh = new THREE.Mesh(clipGeo, chromeMat);
+  clipMesh.position.set(0.115, 1.38, 0);
+  pen.add(clipMesh);
+
+  // Clip end ball
+  const clipBallGeo = new THREE.SphereGeometry(0.025, 16, 8);
+  const clipBallMesh = new THREE.Mesh(clipBallGeo, chromeMat);
+  clipBallMesh.position.set(0.115, 1.0, 0);
+  pen.add(clipBallMesh);
+
+  // Position and tilt the pen on the right side of the hero
+  pen.position.set(2.2, 0, 0);
+  pen.rotation.z = -0.12;
+  scene.add(pen);
+
+  // ===== PARTICLES =====
+  const PARTICLE_COUNT = 300;
+  const posArr = new Float32Array(PARTICLE_COUNT * 3);
+  const velArr = new Float32Array(PARTICLE_COUNT * 3);
+
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const i3 = i * 3;
+    posArr[i3]     = (Math.random() - 0.5) * 22;
+    posArr[i3 + 1] = (Math.random() - 0.5) * 22;
+    posArr[i3 + 2] = (Math.random() - 0.5) * 10 - 1;
+    velArr[i3]     = (Math.random() - 0.5) * 0.0018;
+    velArr[i3 + 1] = (Math.random() - 0.5) * 0.0018;
+    velArr[i3 + 2] = 0;
+  }
+
+  const particleGeo = new THREE.BufferGeometry();
+  const posAttr = new THREE.BufferAttribute(posArr, 3);
+  particleGeo.setAttribute('position', posAttr);
+
+  const particleMat = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.028,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0.35
+  });
+
+  scene.add(new THREE.Points(particleGeo, particleMat));
+
+  // ===== GSAP SCROLL ANIMATIONS =====
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Pen scroll: hero → features (rotation + exit)
+  const penScrollTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '#hero',
+      endTrigger: '#features',
+      start: 'top top',
+      end: 'bottom center',
+      scrub: 1.2
+    }
+  });
+
+  penScrollTl
+    .to(pen.rotation, { y: Math.PI * 2, ease: 'none', duration: 2 }, 0)
+    .to(pen.rotation, { x: 0.26,  ease: 'none', duration: 1 }, 0)
+    .to(pen.rotation, { x: 0,     ease: 'none', duration: 1 }, 1);
+
+  // Move pen off-screen after features
+  gsap.to(pen.position, {
+    x: 7,
+    scrollTrigger: {
+      trigger: '#story',
+      start: 'top 60%',
+      end: 'top 10%',
+      scrub: 1
+    }
+  });
+
+  // ===== SECTION ENTRANCE ANIMATIONS =====
+  // Hero (immediate)
+  gsap.from(['.hero-label', '.hero-title', '.hero-tagline', '.cta-btn', '.hero-scroll-hint'], {
+    opacity: 0,
+    y: 30,
+    duration: 1.2,
+    stagger: 0.18,
+    ease: 'power2.out',
+    delay: 0.4
+  });
+
+  function sectionIn(sectionSel, childSels, stagger) {
+    gsap.from(childSels, {
+      opacity: 0,
+      y: 40,
+      duration: 0.9,
+      ease: 'power2.out',
+      stagger: stagger || 0.12,
+      scrollTrigger: {
+        trigger: sectionSel,
+        start: 'top 72%',
+        once: true
+      }
+    });
+  }
+
+  sectionIn('#features', ['#features .section-label', '#features .section-title', '#features .section-body']);
+  gsap.from('.feature-item', {
+    opacity: 0, y: 50, duration: 0.85, ease: 'power2.out', stagger: 0.14,
+    scrollTrigger: { trigger: '.features-grid', start: 'top 78%', once: true }
+  });
+
+  sectionIn('#story', ['#story .section-label', '#story .section-title', '#story .section-body']);
+  gsap.from('.story-quote', {
+    opacity: 0, x: 50, duration: 1.1, ease: 'power2.out',
+    scrollTrigger: { trigger: '.story-quote', start: 'top 75%', once: true }
+  });
+
+  sectionIn('#showcase', ['#showcase .section-label', '#showcase .section-title']);
+  gsap.from('.showcase-visual', {
+    opacity: 0, scaleY: 0.92, transformOrigin: 'center bottom', duration: 1, ease: 'power2.out',
+    scrollTrigger: { trigger: '.showcase-visual', start: 'top 80%', once: true }
+  });
+  gsap.from('.spec-item', {
+    opacity: 0, y: 25, duration: 0.7, ease: 'power2.out', stagger: 0.08,
+    scrollTrigger: { trigger: '.showcase-specs', start: 'top 80%', once: true }
+  });
+
+  sectionIn('#testimonials', ['#testimonials .section-label', '#testimonials .section-title']);
+  gsap.from('.testimonial-item', {
+    opacity: 0, y: 50, duration: 0.9, ease: 'power2.out', stagger: 0.18,
+    scrollTrigger: { trigger: '.testimonials-grid', start: 'top 78%', once: true }
+  });
+
+  gsap.from(['#buy .section-label', '.buy-price', '.buy-desc', '.cta-btn-large'], {
+    opacity: 0, y: 45, duration: 1, ease: 'power2.out', stagger: 0.16,
+    scrollTrigger: { trigger: '#buy', start: 'top 72%', once: true }
+  });
+
+  // ===== RENDER LOOP =====
+  function animate() {
+    requestAnimationFrame(animate);
+
+    // Drift particles (wrap at boundary)
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const i3 = i * 3;
+      posArr[i3]     += velArr[i3];
+      posArr[i3 + 1] += velArr[i3 + 1];
+
+      if (posArr[i3]     >  11) posArr[i3]     = -11;
+      if (posArr[i3]     < -11) posArr[i3]     =  11;
+      if (posArr[i3 + 1] >  11) posArr[i3 + 1] = -11;
+      if (posArr[i3 + 1] < -11) posArr[i3 + 1] =  11;
+    }
+    posAttr.needsUpdate = true;
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  // ===== RESIZE HANDLER =====
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  });
+</script>
+
+</body>
+</html>

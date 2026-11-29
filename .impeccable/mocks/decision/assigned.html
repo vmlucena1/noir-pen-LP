@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'Arial Narrow', 'Barlow Condensed', sans-serif;
+    width: 1440px;
+    height: 900px;
+    overflow: hidden;
+  }
+  .layout {
+    width: 1440px;
+    height: 900px;
+    display: grid;
+    grid-template-columns: 320px 1fr 320px;
+    grid-template-rows: 72px 1fr 80px;
+  }
+  .nav {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    padding: 0 60px;
+    border-bottom: 0.5px solid rgba(255,255,255,0.12);
+    justify-content: space-between;
+  }
+  .nav-logo { font-size: 10px; letter-spacing: 0.5em; text-transform: uppercase; }
+  .nav-items { display: flex; gap: 48px; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.3; }
+
+  .col-specs {
+    padding: 48px 60px;
+    border-right: 0.5px solid rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+  }
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 14px 0;
+    border-top: 0.5px solid rgba(255,255,255,0.07);
+  }
+  .spec-key { font-size: 9px; letter-spacing: 0.4em; opacity: 0.3; text-transform: uppercase; font-family: 'Courier New', monospace; }
+  .spec-val { font-size: 12px; opacity: 0.75; font-family: 'Courier New', monospace; letter-spacing: 0.05em; }
+
+  .col-drawing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .col-identity {
+    padding: 48px 60px;
+    border-left: 0.5px solid rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+  }
+  .dwg-no { font-size: 9px; letter-spacing: 0.4em; opacity: 0.25; text-transform: uppercase; font-family: 'Courier New', monospace; margin-bottom: 28px; }
+  .product-name { font-size: 56px; font-weight: 100; line-height: 0.9; letter-spacing: -0.02em; margin-bottom: 24px; }
+  .product-tagline { font-size: 10px; letter-spacing: 0.6em; text-transform: uppercase; opacity: 0.35; margin-bottom: 48px; }
+  .rev-block { font-size: 9px; font-family: 'Courier New', monospace; opacity: 0.2; line-height: 1.8; letter-spacing: 0.05em; margin-bottom: 32px; }
+  .cta {
+    display: inline-block;
+    border: 0.5px solid rgba(255,255,255,0.25);
+    padding: 12px 24px;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    text-align: center;
+    max-width: 180px;
+  }
+
+  .footer-strip {
+    grid-column: 1 / -1;
+    border-top: 0.5px solid rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    padding: 0 60px;
+    gap: 60px;
+  }
+  .footer-datum {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    opacity: 0.15;
+    text-transform: uppercase;
+    font-family: 'Courier New', monospace;
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <nav class="nav">
+    <span class="nav-logo">Noir Pen</span>
+    <div class="nav-items">
+      <span>Specifications</span>
+      <span>Materials</span>
+      <span>Story</span>
+      <span>Acquire</span>
+    </div>
+  </nav>
+
+  <div class="col-specs">
+    <div class="spec-row"><span class="spec-key">Model</span><span class="spec-val">NP-001</span></div>
+    <div class="spec-row"><span class="spec-key">Body</span><span class="spec-val">Al 6061-T6</span></div>
+    <div class="spec-row"><span class="spec-key">Finish</span><span class="spec-val">Type II Anodized</span></div>
+    <div class="spec-row"><span class="spec-key">Nib</span><span class="spec-val">Ir 0.5 mm</span></div>
+    <div class="spec-row"><span class="spec-key">Mass</span><span class="spec-val">28.0 g</span></div>
+    <div class="spec-row"><span class="spec-key">Length</span><span class="spec-val">138 mm</span></div>
+    <div class="spec-row"><span class="spec-key">Ø grip</span><span class="spec-val">12.0 mm</span></div>
+    <div class="spec-row"><span class="spec-key">Tolerance</span><span class="spec-val">± 0.05 mm</span></div>
+    <div class="spec-row"><span class="spec-key">Ink</span><span class="spec-val">Intl. cartridge</span></div>
+  </div>
+
+  <div class="col-drawing">
+    <svg width="140" height="680" viewBox="0 0 140 680">
+      <!-- Center axis -->
+      <line x1="70" y1="0" x2="70" y2="680" stroke="rgba(255,255,255,0.07)" stroke-width="0.5" stroke-dasharray="4,5"/>
+
+      <!-- Cap -->
+      <rect x="44" y="20" width="52" height="34" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="0.75"/>
+      <!-- Cap top hemisphere hint -->
+      <path d="M44,20 Q44,10 70,10 Q96,10 96,20" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="0.75"/>
+
+      <!-- Ring -->
+      <rect x="43" y="54" width="54" height="9" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="0.75"/>
+
+      <!-- Barrel -->
+      <rect x="46" y="63" width="48" height="390" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="0.75"/>
+
+      <!-- Ink cartridge dashed -->
+      <rect x="58" y="78" width="24" height="310" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="0.5" stroke-dasharray="3,4"/>
+
+      <!-- Grip taper -->
+      <path d="M46,453 L44,490 Q44,510 70,510 Q96,510 96,490 L94,453 Z" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="0.75"/>
+
+      <!-- Nib taper -->
+      <path d="M44,490 L70,570 L96,490" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="0.75"/>
+
+      <!-- Nib tip -->
+      <circle cx="70" cy="570" r="2.5" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="0.75"/>
+      <circle cx="70" cy="570" r="1" fill="rgba(255,255,255,0.9)"/>
+
+      <!-- Clip -->
+      <line x1="98" y1="12" x2="98" y2="68" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+      <line x1="98" y1="12" x2="104" y2="12" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+      <circle cx="98" cy="68" r="2.5" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="0.75"/>
+
+      <!-- Dimension: overall length -->
+      <line x1="12" y1="20" x2="12" y2="453" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/>
+      <line x1="9" y1="20" x2="15" y2="20" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/>
+      <line x1="9" y1="453" x2="15" y2="453" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/>
+      <text x="2" y="250" fill="rgba(255,255,255,0.22)" font-size="8" font-family="Courier New" writing-mode="vertical-rl" transform="rotate(180,8,250)">138 mm</text>
+
+      <!-- Dimension: diameter -->
+      <line x1="46" y1="618" x2="94" y2="618" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/>
+      <line x1="46" y1="615" x2="46" y2="621" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/>
+      <line x1="94" y1="615" x2="94" y2="621" stroke="rgba(255,255,255,0.18)" stroke-width="0.5"/>
+      <text x="52" y="635" fill="rgba(255,255,255,0.22)" font-size="8" font-family="Courier New">Ø 14.0</text>
+
+      <!-- Callout: barrel -->
+      <line x1="94" y1="260" x2="128" y2="260" stroke="rgba(255,255,255,0.12)" stroke-width="0.5"/>
+      <text x="130" y="263" fill="rgba(255,255,255,0.2)" font-size="8" font-family="Courier New">BODY</text>
+
+      <!-- Callout: grip -->
+      <line x1="94" y1="480" x2="128" y2="480" stroke="rgba(255,255,255,0.12)" stroke-width="0.5"/>
+      <text x="130" y="483" fill="rgba(255,255,255,0.2)" font-size="8" font-family="Courier New">GRIP</text>
+
+      <!-- Callout: nib -->
+      <line x1="94" y1="540" x2="128" y2="540" stroke="rgba(255,255,255,0.12)" stroke-width="0.5"/>
+      <text x="130" y="543" fill="rgba(255,255,255,0.2)" font-size="8" font-family="Courier New">NIB Ir</text>
+    </svg>
+  </div>
+
+  <div class="col-identity">
+    <div class="dwg-no">DWG NO. NP-001-A · REV A</div>
+    <div class="product-name">NOIR<br>PEN</div>
+    <div class="product-tagline">Write in Black</div>
+    <div class="rev-block">
+      MATERIAL: AL 6061-T6<br>
+      FINISH: TYPE II HARD ANODIZED<br>
+      TOLERANCE: ±0.05 mm<br>
+      DATE: 2024-11
+    </div>
+    <div class="cta">Acquire — $280</div>
+  </div>
+
+  <div class="footer-strip">
+    <span class="footer-datum">Scale 1:1 — DWG UNIT mm</span>
+    <span class="footer-datum">Free shipping · 10y warranty</span>
+    <span class="footer-datum">Handcrafted — Limited Edition</span>
+    <span class="footer-datum">© 2024 Noir Pen / NP-001</span>
+  </div>
+
+</div>
+</body>
+</html>

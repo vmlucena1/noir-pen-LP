@@ -1,0 +1,15 @@
+# dependências (reinstaladas com npm install)
+node_modules/
+
+# build gerado por npm run build
+dist/
+
+# backup da caneta antiga (~38 MB, não usado pelo site)
+.scratch/old-pen/
+
+# sistema / editores
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOIR PEN — NP-001</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300;400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+/* ── TOKENS ── */
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --rule-08: rgba(255,255,255,0.08);
+  --rule-05: rgba(255,255,255,0.05);
+  --fg-80: rgba(255,255,255,0.80);
+  --fg-60: rgba(255,255,255,0.60);
+  --fg-55: rgba(255,255,255,0.55);
+  --fg-40: rgba(255,255,255,0.40);
+  --fg-30: rgba(255,255,255,0.30);
+  --fg-22: rgba(255,255,255,0.22);
+  --fg-18: rgba(255,255,255,0.18);
+  --fg-07: rgba(255,255,255,0.07);
+  --fg-05: rgba(255,255,255,0.05);
+  --fg-03: rgba(255,255,255,0.03);
+  --gutter: 60px;
+  --panel: 320px;
+  --nav-h: 72px;
+  --foot-h: 80px;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', -apple-system, Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+ul, ol { list-style: none; }
+dl, dt, dd { margin: 0; padding: 0; }
+figure, figcaption { margin: 0; }
+button { font-family: inherit; }
+
+/* ── 3D CANVAS ── */
+#canvas3d {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+#canvas3d.loaded { opacity: 1; }
+
+/* ── PEN TRAIL SVG ── */
+#pen-trail-svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+#pen-trail-svg.loaded { opacity: 1; }
+
+/* ensure all page sections paint above the fixed canvas */
+.site-nav,
+.hero > *,
+.mechanism,
+.material,
+.precision,
+.voices,
+.acquire,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── NAV ── */
+.site-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--nav-h);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--rule-08);
+  background: rgba(0,0,0,0.90);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.nav-brand {
+  font-size: 11px;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+.nav-links {
+  display: flex;
+  gap: 48px;
+}
+.nav-links a {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--fg-30);
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--fg-80); }
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.grid-lines {
+  position: absolute;
+  inset: var(--nav-h) 0 var(--foot-h) 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.gline {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: var(--x);
+  width: 1px;
+  background: var(--fg-03);
+  transform-origin: top center;
+}
+
+.hero-type {
+  position: absolute;
+  left: var(--gutter);
+  bottom: calc(var(--foot-h) + 20px);
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+  z-index: 1;
+}
+.hero-noir,
+.hero-pen {
+  display: block;
+  font-size: clamp(80px, 16.67vw, 240px);
+  font-weight: 100;
+}
+.hero-noir { color: var(--fg); }
+.hero-pen {
+  color: var(--fg-07);
+  margin-top: -0.06em;
+  user-select: none;
+  pointer-events: none;
+}
+
+.hero-tagline {
+  position: absolute;
+  left: var(--gutter);
+  bottom: calc(var(--foot-h) + clamp(80px, 10.5vw, 150px) + 44px);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 1;
+}
+.tagline-rule {
+  width: 32px; height: 1px;
+  background: var(--fg-30);
+  flex-shrink: 0;
+}
+.tagline-text {
+  font-size: 11px;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--fg-40);
+  font-weight: 300;
+}
+
+.spec-panel {
+  position: absolute;
+  right: 0;
+  top: var(--nav-h);
+  bottom: var(--foot-h);
+  width: var(--panel);
+  border-left: 1px solid var(--rule-08);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 48px;
+  z-index: 1;
+}
+.panel-label {
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--fg-22);
+  font-weight: 400;
+  margin-bottom: 28px;
+}
+.spec-list { display: block; }
+.spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 11px 0;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+.spec-row:last-of-type {
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.spec-row dt {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--fg-22);
+  text-transform: uppercase;
+  font-weight: 400;
+}
+.spec-row dd {
+  font-size: 12px;
+  color: var(--fg-80);
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  font-family: 'Courier New', Courier, monospace;
+}
+.panel-cta { margin-top: 32px; }
+.cta-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--fg-40);
+  border-top: 1px solid rgba(255,255,255,0.22);
+  padding-top: 20px;
+}
+.cta-price {
+  display: block;
+  font-size: 36px;
+  font-weight: 100;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  margin-top: 8px;
+}
+
+.hero-foot {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: var(--foot-h);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--gutter);
+  gap: 40px;
+  z-index: 1;
+}
+.hero-datum {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--fg-30);
+  text-transform: uppercase;
+  font-weight: 300;
+}
+.hero-counter {
+  margin-left: auto;
+  font-size: 48px;
+  font-weight: 100;
+  color: rgba(255,255,255,0.05);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  user-select: none;
+}
+
+/* ── SECTION BASE ── */
+.section-pad { padding: 120px var(--gutter); }
+
+.section-hd {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 64px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--rule-08);
+}
+.section-num {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--fg-22);
+  font-weight: 400;
+  font-family: 'Courier New', Courier, monospace;
+}
+.section-lbl {
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--fg-22);
+  font-weight: 400;
+}
+.section-headline {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 100;
+  letter-spacing: -0.02em;
+  line-height: 1.0;
+  margin-bottom: 80px;
+}
+.section-headline-sm {
+  font-size: clamp(24px, 3vw, 40px);
+  font-weight: 100;
+  letter-spacing: -0.02em;
+  color: var(--fg-60);
+  margin-bottom: 56px;
+}
+
+/* ── MECHANISM ── */
+.mechanism {
+  border-top: 1px solid var(--rule-08);
+}
+.mechanism .section-headline {
+  max-width: 60%;
+}
+
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.principle {
+  padding: 40px 48px 40px 0;
+  border-right: 1px solid var(--rule-08);
+}
+.principle:first-child { padding-left: 0; }
+.principle:nth-child(2) { padding-left: 48px; }
+.principle:last-child {
+  border-right: none;
+  padding-right: 0;
+  padding-left: 48px;
+}
+.p-num {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--fg-22);
+  font-weight: 400;
+  font-family: 'Courier New', Courier, monospace;
+  margin-bottom: 24px;
+}
+.principle h3 {
+  font-size: 24px;
+  font-weight: 100;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+.p-datum {
+  display: block;
+  font-size: 11px;
+  font-family: 'Courier New', Courier, monospace;
+  color: var(--fg-40);
+  letter-spacing: 0.08em;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+.principle p {
+  font-size: 14px;
+  font-weight: 300;
+  line-height: 1.65;
+  color: var(--fg-55);
+}
+
+/* ── MATERIAL ── */
+.material { border-top: 1px solid var(--rule-08); }
+.material-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+.material-headline {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 100;
+  letter-spacing: -0.02em;
+  line-height: 1.0;
+}
+.material-text p {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.72;
+  color: var(--fg-60);
+  margin-bottom: 24px;
+}
+.material-text p:last-child { margin-bottom: 0; }
+
+/* ── PRECISION ── */
+.precision { border-top: 1px solid var(--rule-08); }
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--rule-08);
+}
+.spec-table tr {
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.spec-table th {
+  text-align: left;
+  padding: 15px 40px 15px 0;
+  width: 44%;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--fg-30);
+  vertical-align: top;
+}
+.spec-table td {
+  padding: 15px 0;
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--fg-80);
+  font-family: 'Courier New', Courier, monospace;
+  letter-spacing: 0.03em;
+  vertical-align: top;
+}
+
+/* ── VOICES ── */
+.voices { border-top: 1px solid var(--rule-08); }
+.voices .section-headline-sm {
+  margin-bottom: 0;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--rule-05);
+}
+.quotes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.quote {
+  padding: 48px;
+  border-right: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.quote:nth-child(even) { border-right: none; }
+.quote:nth-last-child(-n+2) { border-bottom: none; }
+.quote blockquote {
+  font-size: 20px;
+  font-weight: 100;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--fg-80);
+  margin-bottom: 24px;
+  font-style: italic;
+}
+.quote figcaption {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--fg-30);
+  font-weight: 400;
+}
+
+/* ── ACQUIRE ── */
+.acquire {
+  border-top: 1px solid var(--rule-08);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.acquire .section-hd {
+  padding: 120px var(--gutter) 24px;
+  margin-bottom: 0;
+}
+.acquire-inner {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: flex-end;
+  padding: 80px var(--gutter) 100px;
+}
+.acquire-edition {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--fg-30);
+  font-weight: 400;
+  margin-bottom: 24px;
+}
+.acquire-title {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 100;
+  letter-spacing: -0.02em;
+  line-height: 1.0;
+  margin-bottom: 32px;
+}
+.acquire-text {
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.7;
+  color: var(--fg-55);
+  max-width: 400px;
+}
+.acquire-price {
+  display: block;
+  font-size: clamp(80px, 12.5vw, 180px);
+  font-weight: 100;
+  letter-spacing: -0.04em;
+  line-height: 0.88;
+  margin-bottom: 48px;
+}
+.acquire-btn {
+  display: block;
+  width: 100%;
+  padding: 20px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: var(--fg-80);
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.acquire-btn:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: rgba(255,255,255,0.6);
+  color: var(--fg);
+}
+.acquire-btn:focus-visible {
+  outline: 1px solid var(--fg);
+  outline-offset: 4px;
+}
+
+/* ── SITE FOOTER ── */
+.site-footer {
+  padding: 32px var(--gutter);
+  border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-brand {
+  font-size: 11px;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  font-weight: 400;
+  color: var(--fg-30);
+}
+.footer-copy {
+  font-size: 11px;
+  color: var(--fg-30);
+  font-weight: 300;
+  letter-spacing: 0.05em;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  :root { --gutter: 40px; --panel: 280px; }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --gutter: 24px;
+    --panel: 100%;
+    --nav-h: 56px;
+    --foot-h: 0px;
+  }
+  .nav-links { display: none; }
+  .grid-lines { display: none; }
+  .hero-counter { display: none; }
+
+  .hero {
+    height: auto;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--nav-h);
+    overflow: visible;
+  }
+  .hero-tagline {
+    position: relative;
+    left: auto; bottom: auto;
+    padding: 32px var(--gutter) 0;
+    order: 1;
+  }
+  .hero-type {
+    position: relative;
+    left: auto; bottom: auto;
+    padding: 16px var(--gutter) 0;
+    order: 2;
+  }
+  .spec-panel {
+    position: relative;
+    top: auto; right: auto; bottom: auto;
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--rule-08);
+    padding: 40px var(--gutter);
+    order: 3;
+    justify-content: flex-start;
+  }
+  .hero-foot {
+    position: relative;
+    order: 4;
+    flex-wrap: wrap;
+    gap: 12px;
+    height: auto;
+    padding: 24px var(--gutter);
+  }
+
+  .mechanism .section-headline { max-width: 100%; }
+  .principles { grid-template-columns: 1fr; }
+  .principle {
+    padding: 32px 0;
+    border-right: none;
+    border-bottom: 1px solid var(--rule-08);
+  }
+  .principle:nth-child(2),
+  .principle:last-child {
+    padding-left: 0;
+    padding-right: 0;
+    border-right: none;
+  }
+  .principle:last-child { border-bottom: none; }
+
+  .material-body { grid-template-columns: 1fr; gap: 40px; }
+
+  .quotes { grid-template-columns: 1fr; }
+  .quote { border-right: none; }
+  .quote:nth-last-child(-n+2) { border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .quote:last-child { border-bottom: none; }
+
+  .acquire-inner { grid-template-columns: 1fr; gap: 48px; }
+  .acquire .section-hd { padding-top: 80px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="canvas3d" aria-hidden="true"></canvas>
+<svg id="pen-trail-svg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+
+<!-- NAV -->
+<nav class="site-nav" aria-label="Primary">
+  <a href="#" class="nav-brand">Noir Pen</a>
+  <ul class="nav-links" role="list">
+    <li><a href="#mechanism">Mechanism</a></li>
+    <li><a href="#specifications">Specifications</a></li>
+    <li><a href="#acquire">Acquire</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero" aria-label="NOIR PEN — Write in Black">
+  <div class="grid-lines" aria-hidden="true">
+    <div class="gline" style="--x:240px"></div>
+    <div class="gline" style="--x:480px"></div>
+    <div class="gline" style="--x:720px"></div>
+    <div class="gline" style="--x:960px"></div>
+    <div class="gline" style="--x:1120px"></div>
+  </div>
+
+  <div class="hero-type">
+    <span class="hero-noir">NOIR</span>
+    <span class="hero-pen" aria-hidden="true">PEN</span>
+  </div>
+
+  <div class="hero-tagline" aria-hidden="true">
+    <span class="tagline-rule"></span>
+    <span class="tagline-text">Write in Black</span>
+  </div>
+
+  <aside class="spec-panel" aria-label="Specifications">
+    <p class="panel-label">NP-001 Specifications</p>
+    <dl class="spec-list">
+      <div class="spec-row"><dt>Weight</dt><dd>28 g</dd></div>
+      <div class="spec-row"><dt>Length</dt><dd>138 mm</dd></div>
+      <div class="spec-row"><dt>Grip Ø</dt><dd>12.0 mm</dd></div>
+      <div class="spec-row"><dt>Nib</dt><dd>Ir 0.5</dd></div>
+      <div class="spec-row"><dt>Body</dt><dd>Al 6061-T6</dd></div>
+      <div class="spec-row"><dt>Finish</dt><dd>Type II</dd></div>
+    </dl>
+    <div class="panel-cta">
+      <span class="cta-label">Acquire</span>
+      <span class="cta-price">$280</span>
+    </div>
+  </aside>
+
+  <footer class="hero-foot" aria-hidden="true">
+    <span class="hero-datum">Limited Edition · 2024</span>
+    <span class="hero-datum">Free shipping worldwide</span>
+    <span class="hero-datum">10-year guarantee</span>
+    <span class="hero-counter">01</span>
+  </footer>
+</section>
+
+<!-- MECHANISM -->
+<section class="mechanism section-pad" id="mechanism" aria-labelledby="mech-head">
+  <header class="section-hd">
+    <span class="section-num" aria-hidden="true">02</span>
+    <span class="section-lbl">Mechanism</span>
+  </header>
+  <h2 class="section-headline" id="mech-head">Disappears<br>into the hand.</h2>
+  <div class="principles">
+    <article class="principle">
+      <span class="p-num" aria-hidden="true">01</span>
+      <h3>Weight</h3>
+      <span class="p-datum">28 g</span>
+      <p>A 15 g grip-end bias shifts the center of mass three millimeters forward of center — balanced without engineering a counterweight into the cap.</p>
+    </article>
+    <article class="principle">
+      <span class="p-num" aria-hidden="true">02</span>
+      <h3>Geometry</h3>
+      <span class="p-datum">12.0 mm Ø</span>
+      <p>Narrow enough to close the hand fully. The slight forward taper — 12.0 to 10.8 mm over 18 mm — seats the fingers without a ridge or grip section break.</p>
+    </article>
+    <article class="principle">
+      <span class="p-num" aria-hidden="true">03</span>
+      <h3>Nib</h3>
+      <span class="p-datum">Ir 0.5 mm</span>
+      <p>Half-millimeter iridium tipping. Rigid enough to track without flex, smooth enough to run at any angle between 40° and 60°. Black only.</p>
+    </article>
+  </div>
+</section>
+
+<!-- MATERIAL -->
+<section class="material section-pad" id="material" aria-labelledby="mat-head">
+  <header class="section-hd">
+    <span class="section-num" aria-hidden="true">03</span>
+    <span class="section-lbl">Material</span>
+  </header>
+  <div class="material-body">
+    <h2 class="material-headline" id="mat-head">Written in<br>Al 6061-T6.</h2>
+    <div class="material-text">
+      <p>Aerospace aluminum — not "premium aluminum" or "aircraft grade." The 6061-T6 temper specifies the annealing and aging process precisely: solution heat-treated, then artificially aged to full hardness. The same alloy, same spec, used for bicycle frames, structural aircraft panels, and camera bodies.</p>
+      <p>The Type II anodizing is not a coating. It grows from the aluminum surface as an oxide layer 10–12 μm deep. The color is not applied — it is locked inside the material. It cannot peel because it is not a layer: it is the surface itself, converted.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PRECISION -->
+<section class="precision section-pad" id="specifications" aria-labelledby="spec-head">
+  <header class="section-hd">
+    <span class="section-num" aria-hidden="true">04</span>
+    <span class="section-lbl">Precision</span>
+  </header>
+  <h2 class="section-headline-sm" id="spec-head">Complete specification.</h2>
+  <table class="spec-table" aria-label="Full product specifications">
+    <tbody>
+      <tr><th scope="row">Designation</th><td>NOIR PEN NP-001</td></tr>
+      <tr><th scope="row">Body material</th><td>Al 6061-T6</td></tr>
+      <tr><th scope="row">Surface treatment</th><td>Type II anodize, matte black</td></tr>
+      <tr><th scope="row">Clip</th><td>440C stainless, hardened</td></tr>
+      <tr><th scope="row">Nib material</th><td>Stainless, iridium-tipped</td></tr>
+      <tr><th scope="row">Nib size</th><td>0.5 mm</td></tr>
+      <tr><th scope="row">Fill system</th><td>Cartridge/converter, international</td></tr>
+      <tr><th scope="row">Length, body</th><td>138 mm</td></tr>
+      <tr><th scope="row">Length, posted</th><td>154 mm</td></tr>
+      <tr><th scope="row">Grip diameter</th><td>12.0 → 10.8 mm</td></tr>
+      <tr><th scope="row">Cap diameter</th><td>13.5 mm</td></tr>
+      <tr><th scope="row">Weight, body</th><td>21 g</td></tr>
+      <tr><th scope="row">Weight, capped</th><td>28 g</td></tr>
+      <tr><th scope="row">Ink color</th><td>Black only</td></tr>
+      <tr><th scope="row">Edition</th><td>Limited, 2024</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- VOICES -->
+<section class="voices section-pad" id="voices" aria-labelledby="voice-head">
+  <header class="section-hd">
+    <span class="section-num" aria-hidden="true">05</span>
+    <span class="section-lbl">Voices</span>
+  </header>
+  <h2 class="section-headline-sm" id="voice-head">Those who write in black.</h2>
+  <div class="quotes" role="list">
+    <figure class="quote" role="listitem">
+      <blockquote>"After six months I stopped noticing it. That is the highest compliment I know."</blockquote>
+      <figcaption>Industrial designer, São Paulo</figcaption>
+    </figure>
+    <figure class="quote" role="listitem">
+      <blockquote>"I keep it in my shirt pocket. It is not an object I carry — it is a practice I have."</blockquote>
+      <figcaption>Architect, Berlin</figcaption>
+    </figure>
+    <figure class="quote" role="listitem">
+      <blockquote>"The clip is the only thing I would change. I would not change the clip."</blockquote>
+      <figcaption>Editor, Tokyo</figcaption>
+    </figure>
+    <figure class="quote" role="listitem">
+      <blockquote>"It writes black. Everything I need written is black."</blockquote>
+      <figcaption>Calligrapher, Kyoto</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ACQUIRE -->
+<section class="acquire" id="acquire" aria-labelledby="acq-head">
+  <header class="section-hd">
+    <span class="section-num" aria-hidden="true">06</span>
+    <span class="section-lbl">Acquire</span>
+  </header>
+  <div class="acquire-inner">
+    <div class="acquire-left">
+      <span class="acquire-edition">NP-001 · Limited Edition</span>
+      <h2 class="acquire-title" id="acq-head">Write in Black.</h2>
+      <p class="acquire-text">Free shipping worldwide. Ten-year mechanical guarantee. Ships within 48 hours of order.</p>
+    </div>
+    <div class="acquire-right">
+      <span class="acquire-price" aria-label="Price: $280">$280</span>
+      <button class="acquire-btn" type="button" aria-label="Acquire NOIR PEN NP-001 for $280">Acquire NP-001</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <span class="footer-brand">Noir Pen</span>
+  <span class="footer-copy">© 2024 NOIR PEN. Limited Edition NP-001.</span>
+</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* ── THREE.JS SCENE ── */
+(function initScene() {
+  const canvas = document.getElementById('canvas3d');
+
+  /* renderer */
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.4;
+
+  /* scene + camera */
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 5.5);
+
+  /* lights — key + fill + rim to reveal chrome */
+  const aLight = new THREE.AmbientLight(0xffffff, 0.45);
+  scene.add(aLight);
+
+  const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+  keyLight.position.set(4, 7, 5);
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xaab0cc, 0.55);
+  fillLight.position.set(-6, -2, -4);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(0xffffff, 0.9);
+  rimLight.position.set(0, -8, -2);
+  scene.add(rimLight);
+
+  /* ── PARTICLES (issue #03) ── */
+  const N = 300;
+  const pPos = new Float32Array(N * 3);
+  const pVel = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    pPos[i*3]   = (Math.random() - 0.5) * 16;
+    pPos[i*3+1] = (Math.random() - 0.5) * 10;
+    pPos[i*3+2] = (Math.random() - 0.5) * 6 - 1;
+    pVel[i*3]   = (Math.random() - 0.5) * 0.0004;
+    pVel[i*3+1] = (Math.random() - 0.5) * 0.0004;
+    pVel[i*3+2] = (Math.random() - 0.5) * 0.0003;
+  }
+  const pGeom = new THREE.BufferGeometry();
+  pGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({
+    size: 0.013, color: 0xffffff, transparent: true, opacity: 0.38, sizeAttenuation: true
+  });
+  scene.add(new THREE.Points(pGeom, pMat));
+
+  /* ── PEN GROUP (issue #02) ──
+     penGroup  → position follows S-curve path on scroll
+     penPivot  → no rotation: pen stays upright (Y-axis oriented OBJ)
+  */
+  const penGroup = new THREE.Group();
+  penGroup.position.set(2.5, 1.8, 0);   /* start: upper-right of viewport */
+  scene.add(penGroup);
+
+  const penPivot = new THREE.Group();
+  penPivot.rotation.z = 0;              /* upright pen */
+  penGroup.add(penPivot);
+
+  let penMat = null;
+
+  const texLoader = new THREE.TextureLoader();
+  const BASE = 'assets/pen/';
+
+  function loadTex(name) {
+    return new Promise(function(res) { texLoader.load(BASE + name, res); });
+  }
+
+  Promise.all([
+    loadTex('texture_diffuse.png'),
+    loadTex('texture_normal.png'),
+    loadTex('texture_metallic.png'),
+    loadTex('texture_roughness.png'),
+  ]).then(function(textures) {
+    var diffuse = textures[0], normal = textures[1],
+        metallic = textures[2], roughness = textures[3];
+    diffuse.encoding = THREE.sRGBEncoding;
+
+    penMat = new THREE.MeshStandardMaterial({
+      map: diffuse,
+      normalMap: normal,
+      metalnessMap: metallic,
+      roughnessMap: roughness,
+      metalness: 1.0,
+      roughness: 0.1,
+      transparent: true,
+      opacity: 1.0
+    });
+
+    new THREE.OBJLoader().load(BASE + 'base.obj', function(obj) {
+      /* center + scale to fit nicely in hero */
+      var box    = new THREE.Box3().setFromObject(obj);
+      var center = box.getCenter(new THREE.Vector3());
+      var size   = box.getSize(new THREE.Vector3());
+      var scale  = 3.2 / Math.max(size.x, size.y, size.z);
+
+      obj.scale.setScalar(scale);
+      obj.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+      obj.traverse(function(c) { if (c.isMesh) c.material = penMat; });
+
+      penPivot.add(obj);
+
+      /* fade-in canvas once pen is ready */
+      canvas.classList.add('loaded');
+
+      /* ── SCROLL ANIMATION (issue #04): S-CURVE PATH ── */
+
+      /* S-curve: upper-right → serpentine → lower-left pointing to Mechanism
+         Viewport bounds at z=0 with this camera: x ∈ [-2.9, 2.9], y ∈ [-2.3, 2.3] */
+      var curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3( 2.5,  1.8,  0),
+        new THREE.Vector3( 2.8,  0.6,  0),
+        new THREE.Vector3( 1.3, -0.4,  0),
+        new THREE.Vector3(-1.5, -1.0,  0),
+        new THREE.Vector3( 0.8, -1.7,  0),
+        new THREE.Vector3( 2.5, -1.9,  0),
+        new THREE.Vector3( 0.4, -2.0,  0),
+        new THREE.Vector3(-2.4, -2.0,  0)
+      ], false, 'catmullrom', 0.5);
+
+      var CURVE_N = 240;
+      var trailSvg  = document.getElementById('pen-trail-svg');
+      var trailPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      trailPath.setAttribute('fill', 'none');
+      trailPath.setAttribute('stroke', 'white');
+      trailPath.setAttribute('stroke-width', '1.5');
+      trailPath.setAttribute('stroke-linecap', 'round');
+      trailPath.setAttribute('stroke-linejoin', 'round');
+      trailSvg.appendChild(trailPath);
+
+      var arrowEl = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      arrowEl.setAttribute('points', '0,-9 7,5 -7,5');
+      arrowEl.setAttribute('fill', 'white');
+      arrowEl.setAttribute('opacity', '0');
+      trailSvg.appendChild(arrowEl);
+
+      /* project 3D world point → 2D screen coords */
+      function proj(v3) {
+        var c = v3.clone().project(camera);
+        return {
+          x: ( c.x + 1) * 0.5 * window.innerWidth,
+          y: (-c.y + 1) * 0.5 * window.innerHeight
+        };
+      }
+
+      /* build SVG path string from projected curve points */
+      function buildTrailPath() {
+        var pts = curve.getPoints(CURVE_N);
+        var d = '';
+        for (var i = 0; i < pts.length; i++) {
+          var s = proj(pts[i]);
+          d += (i === 0 ? 'M' : 'L') + s.x.toFixed(1) + ',' + s.y.toFixed(1) + ' ';
+        }
+        trailPath.setAttribute('d', d.trim());
+        return trailPath.getTotalLength();
+      }
+
+      var trailLen = buildTrailPath();
+      trailPath.setAttribute('stroke-dasharray', trailLen);
+      trailPath.setAttribute('stroke-dashoffset', trailLen);
+
+      trailSvg.classList.add('loaded');
+
+      var trailTargetT = 0;
+      var trailCurrentT = 0;
+
+      ScrollTrigger.create({
+        trigger: '#hero',
+        start: 'top top',
+        end: 'bottom top',
+        onUpdate: function(self) {
+          trailTargetT = self.progress;
+        }
+      });
+
+      function updateTrailAnimation(t) {
+        var pathT = Math.min(t / 0.90, 1.0);
+        var exitT    = Math.max((t - 0.85) / 0.15, 0.0);
+        var exitEase = exitT * exitT;
+        var alpha    = 1.0 - exitEase;
+
+        var penPos  = curve.getPoint(pathT);
+        var tangent = curve.getTangent(pathT).normalize();
+
+        penGroup.rotation.y = Math.atan2(tangent.x, 1.0) * 0.35;
+        penGroup.rotation.x = 0;
+        penGroup.position.set(penPos.x, penPos.y, penPos.z);
+
+        trailPath.setAttribute('stroke-dashoffset',
+          String(trailLen * (1.0 - pathT)));
+        trailPath.style.opacity = String(alpha);
+
+        if (penMat) penMat.opacity = alpha;
+
+        if (pathT > 0.08) {
+          var screenPos = proj(penPos);
+          var angRad = Math.atan2(tangent.x, -tangent.y);
+          var angDeg = angRad * 180 / Math.PI;
+          arrowEl.setAttribute('transform',
+            'translate(' + screenPos.x.toFixed(1) + ',' + screenPos.y.toFixed(1) + ')' +
+            ' rotate(' + angDeg.toFixed(1) + ')');
+          var arrowAlpha = Math.min((pathT - 0.08) / 0.06, 1.0) * alpha;
+          arrowEl.setAttribute('opacity', String(arrowAlpha.toFixed(3)));
+        } else {
+          arrowEl.setAttribute('opacity', '0');
+        }
+      }
+
+      /* lerp-based smooth scrub — avoids GSAP proxy init race */
+      window._trailUpdate = function() {
+        trailCurrentT += (trailTargetT - trailCurrentT) * 0.08;
+        updateTrailAnimation(trailCurrentT);
+      };
+
+      /* rebuild SVG path on resize */
+      window._rebuildTrail = function() {
+        trailLen = buildTrailPath();
+        trailPath.setAttribute('stroke-dasharray', trailLen);
+      };
+
+      ScrollTrigger.refresh();
+    });
+  });
+
+  /* ── RAF LOOP ── */
+  (function tick() {
+    requestAnimationFrame(tick);
+
+    var pos = pGeom.attributes.position.array;
+    for (var i = 0; i < N; i++) {
+      pos[i*3]   += pVel[i*3];
+      pos[i*3+1] += pVel[i*3+1];
+      pos[i*3+2] += pVel[i*3+2];
+      if (Math.abs(pos[i*3])   > 8) pVel[i*3]   *= -1;
+      if (Math.abs(pos[i*3+1]) > 5) pVel[i*3+1] *= -1;
+      if (Math.abs(pos[i*3+2]) > 3) pVel[i*3+2] *= -1;
+    }
+    pGeom.attributes.position.needsUpdate = true;
+
+    if (window._trailUpdate) window._trailUpdate();
+
+    renderer.render(scene, camera);
+  })();
+
+  /* ── RESIZE ── */
+  window.addEventListener('resize', function() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    if (window._rebuildTrail) window._rebuildTrail();
+  });
+})();
+
+/* ── HERO ENTRANCE ── */
+const heroTl = gsap.timeline({ delay: 0.15 });
+
+heroTl
+  .from('.gline', {
+    scaleY: 0,
+    duration: 1.4,
+    stagger: { amount: 0.5, from: 'random' },
+    ease: 'expo.inOut',
+    transformOrigin: 'top center'
+  })
+  .from('.site-nav', {
+    opacity: 0, y: -16,
+    duration: 0.5,
+    ease: 'expo.out'
+  }, 0.1)
+  .from('.hero-noir', {
+    opacity: 0, y: 60,
+    letterSpacing: '0.08em',
+    duration: 1.0,
+    ease: 'expo.out'
+  }, 0.3)
+  .from('.hero-pen', {
+    opacity: 0,
+    duration: 0.8,
+    ease: 'power2.out'
+  }, 0.95)
+  .from('.hero-tagline', {
+    opacity: 0, x: -20,
+    duration: 0.6,
+    ease: 'expo.out'
+  }, 0.65)
+  .from('.spec-panel', {
+    opacity: 0, x: 24,
+    duration: 0.8,
+    ease: 'expo.out'
+  }, 0.5)
+  .from('.panel-label', {
+    opacity: 0,
+    duration: 0.4,
+    ease: 'power2.out'
+  }, 0.9)
+  .from('.spec-row', {
+    opacity: 0, y: 8,
+    duration: 0.5,
+    stagger: 0.06,
+    ease: 'expo.out'
+  }, 1.0)
+  .from('.panel-cta', {
+    opacity: 0, y: 8,
+    duration: 0.4,
+    ease: 'expo.out'
+  }, 1.45)
+  .from('.hero-foot', {
+    opacity: 0,
+    duration: 0.5,
+    ease: 'power2.out'
+  }, 1.1);
+
+/* ── HERO SCROLL PARALLAX ── */
+gsap.to('.hero-type', {
+  y: '-20%',
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '.hero',
+    start: 'top top',
+    end: 'bottom top',
+    scrub: 1.5
+  }
+});
+
+gsap.to('.spec-panel', {
+  opacity: 0.3,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '.hero',
+    start: '40% top',
+    end: 'bottom top',
+    scrub: 1
+  }
+});
+
+gsap.to('.hero-tagline', {
+  opacity: 0,
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '.hero',
+    start: '30% top',
+    end: '70% top',
+    scrub: 1
+  }
+});
+
+/* ── SECTION ENTRANCES ── */
+document.querySelectorAll('.mechanism, .material, .precision, .voices, .acquire').forEach(section => {
+  gsap.from(section.querySelector('.section-hd'), {
+    opacity: 0, y: 16,
+    duration: 0.6,
+    ease: 'expo.out',
+    scrollTrigger: { trigger: section, start: 'top 78%', once: true }
+  });
+
+  const headline = section.querySelector(
+    '.section-headline, .material-headline, .acquire-title'
+  );
+  if (headline) {
+    gsap.from(headline, {
+      opacity: 0, y: 32,
+      duration: 0.9,
+      ease: 'expo.out',
+      scrollTrigger: { trigger: section, start: 'top 74%', once: true }
+    });
+  }
+
+  const smHeadline = section.querySelector('.section-headline-sm');
+  if (smHeadline) {
+    gsap.from(smHeadline, {
+      opacity: 0, y: 24,
+      duration: 0.7,
+      ease: 'expo.out',
+      scrollTrigger: { trigger: section, start: 'top 74%', once: true }
+    });
+  }
+
+  const children = section.querySelectorAll(
+    '.principle, .material-text, .spec-table tbody tr, .quote'
+  );
+  if (children.length) {
+    gsap.from(children, {
+      opacity: 0, y: 20,
+      duration: 0.65,
+      stagger: 0.07,
+      ease: 'expo.out',
+      scrollTrigger: { trigger: section, start: 'top 68%', once: true }
+    });
+  }
+});
+
+/* ── ACQUIRE PRICE COUNT-UP FEEL ── */
+ScrollTrigger.create({
+  trigger: '.acquire',
+  start: 'top 60%',
+  once: true,
+  onEnter() {
+    gsap.from('.acquire-price', {
+      opacity: 0,
+      y: 48,
+      letterSpacing: '0.04em',
+      duration: 1.1,
+      ease: 'expo.out'
+    });
+    gsap.from('.acquire-btn', {
+      opacity: 0, y: 16,
+      duration: 0.6,
+      delay: 0.4,
+      ease: 'expo.out'
+    });
+    gsap.from('.acquire-left > *', {
+      opacity: 0, y: 20,
+      duration: 0.6,
+      stagger: 0.1,
+      ease: 'expo.out'
+    });
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ── NOIR · shadcn theme ──
+   Two materials: #000 ground, #fff ink at fixed opacity stops. No accent
+   colour, square corners, Inter only, monospace for every measured number. */
+@theme inline {
+  --font-sans: "Inter", -apple-system, Helvetica, Arial, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "Courier New", Courier, ui-monospace, monospace;
+
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  /* ink opacity stops */
+  --color-ink: #fff;
+  --color-ink-80: rgb(255 255 255 / 0.8);
+  --color-ink-60: rgb(255 255 255 / 0.6);
+  --color-ink-45: rgb(255 255 255 / 0.45);
+  --color-ink-07: rgb(255 255 255 / 0.07);
+  --color-rule: rgb(255 255 255 / 0.08);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  --spacing-gutter: var(--gutter);
+  --spacing-nav: var(--nav-h);
+}
+
+:root,
+.dark {
+  --background: #000;
+  --foreground: #fff;
+  --card: #050505;
+  --card-foreground: #fff;
+  --popover: #0a0a0a;
+  --popover-foreground: #fff;
+  --primary: #fff;
+  --primary-foreground: #000;
+  --secondary: rgb(255 255 255 / 0.06);
+  --secondary-foreground: #fff;
+  --muted: rgb(255 255 255 / 0.05);
+  --muted-foreground: rgb(255 255 255 / 0.62);
+  --accent: rgb(255 255 255 / 0.08);
+  --accent-foreground: #fff;
+  --destructive: #fff;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.18);
+  --ring: rgb(255 255 255 / 0.7);
+  --radius: 0rem;
+
+  --gutter: 60px;
+  --nav-h: 72px;
+  color-scheme: dark;
+}
+
+@media (max-width: 1100px) {
+  :root { --gutter: 40px; }
+}
+@media (max-width: 768px) {
+  :root { --gutter: 24px; --nav-h: 60px; }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--nav-h);
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection { background: #fff; color: #000; }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* ── type scale (Swiss: weight 100 display, tracked caps labels) ── */
+@layer components {
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .display {
+    font-weight: 100;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-size: clamp(40px, 5vw, 72px);
+  }
+  .display-sm {
+    font-weight: 100;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    font-size: clamp(26px, 3vw, 40px);
+  }
+  .datum {
+    font-family: var(--font-mono);
+    letter-spacing: 0.03em;
+  }
+}
+
+/* ── exploded-view callouts: a static leader arrow from the label to the part ──
+   Position, opacity and leader length are written per frame by spec-explode.ts */
+@layer components {
+  .callout {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    opacity: 0;
+    visibility: hidden;
+    will-change: transform, opacity;
+  }
+  .callout.is-below { flex-direction: column-reverse; }
+  .callout.is-flip { align-items: flex-end; }
+  .callout-body {
+    position: relative;
+    padding: 0 0 18px 20px;
+    width: max-content;
+    max-width: min(320px, 72vw);
+  }
+  .callout.is-below .callout-body { padding: 18px 0 0 20px; }
+  .callout.is-flip .callout-body { padding-left: 0; padding-right: 20px; text-align: right; }
+  .callout-idx {
+    display: block;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--muted-foreground);
+  }
+  .callout-title {
+    margin-bottom: 16px;
+    font-size: clamp(26px, 2.6vw, 36px);
+    font-weight: 100;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .callout-row {
+    display: flex;
+    gap: 18px;
+    align-items: baseline;
+    padding: 7px 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  .callout.is-flip .callout-row { justify-content: flex-end; }
+  .callout-row dt {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+  }
+  .callout-row dd {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    color: rgb(255 255 255 / 0.85);
+  }
+  .callout-leader {
+    position: relative;
+    flex: none;
+    width: 1px;
+    background: linear-gradient(to bottom, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.9));
+  }
+  .callout.is-below .callout-leader {
+    background: linear-gradient(to top, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.9));
+  }
+  .callout-leader::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -1px;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 7px solid #fff;
+    transform: translateX(-50%);
+  }
+  .callout.is-below .callout-leader::after {
+    bottom: auto;
+    top: -1px;
+    border-top: none;
+    border-bottom: 7px solid #fff;
+  }
+  .callout-leader::before { /* tick where the arrow leaves the label */
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 12px;
+    height: 1px;
+    background: rgb(255 255 255 / 0.55);
+  }
+  .callout.is-below .callout-leader::before { top: auto; bottom: 0; }
+  .callout.is-flip .callout-leader::before { left: auto; right: 0; }
+
+  @media (max-width: 767px) {
+    .callout-body { max-width: min(260px, 64vw); padding-bottom: 14px; }
+    .callout.is-below .callout-body { padding-top: 14px; }
+    .callout-title { margin-bottom: 10px; }
+    .callout-row { flex-direction: column; gap: 2px; padding: 6px 0; }
+    .callout.is-flip .callout-row { align-items: flex-end; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
